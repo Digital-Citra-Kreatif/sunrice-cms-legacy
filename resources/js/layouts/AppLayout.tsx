@@ -50,7 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <TooltipProvider delayDuration={0}>
             <BreadcrumbProvider>
             <SidebarProvider defaultOpen={sidebarDefaultOpen()}>
-                <Head title={match?.item.label ?? 'Dashboard'} />
+                <Head title={match?.link.label ?? 'Dashboard'} />
                 <AppSidebar />
                 <SidebarInset className="sunrice-shell min-w-0 overflow-x-clip border border-border/60 shadow-[0_4px_30px_-12px_rgb(0_0_0/0.08)]">
                     <AppHeader />

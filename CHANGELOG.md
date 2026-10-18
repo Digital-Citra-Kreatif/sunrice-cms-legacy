@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Sidebar submenus**: `Sunrice::addNavigationItem(..., parent: 'Promotions')`
+  nests a link under another item, which opens and closes the submenu
+  (hooks can set an item's `items` too). A submenu with one visible link
+  shows as that link. See [Extending](docs/extending.md#submenus).
 - **Content cache** remembers "not found" too: a global set a template asks
   for but the site doesn't have is no longer looked up on every request
   (search pages 9 → 6 queries, 404s 6 → 3).

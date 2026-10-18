@@ -54,3 +54,44 @@ it('lets a hook change the whole sidebar', function () {
         ->and($groups)->not->toHaveKey('Structure')
         ->and($groups['Shop'][0])->toBe(['label' => 'Orders', 'href' => 'resources/orders', 'icon' => 'package', 'external' => false]);
 });
+
+it('nests links under a parent as a submenu', function () {
+    $admin = actingAsSuperAdmin();
+    Sunrice::addNavigationItem('Products', 'shop/products', 'package', 'Shop');
+    Sunrice::addNavigationItem('Categories', 'shop/categories', 'tags', 'Shop', parent: 'Products');
+    Sunrice::addNavigationItem('Vouchers', 'shop/vouchers', 'credit-card', 'Shop', parent: 'Promotions');
+    Sunrice::addNavigationItem('Flash sales', 'shop/flash-sales', 'megaphone', 'Shop', parent: 'Promotions');
+    Sunrice::addNavigationItem('Pricing rules', 'shop/rules', 'chart-column', 'Shop', 'no-such-ability', parent: 'Promotions');
+    Sunrice::addNavigationItem('Reports', 'shop/reports', 'chart-column', 'Shop', 'no-such-ability', parent: 'Insights');
+    Sunrice::addNavigationItem('Stats', 'shop/stats', 'chart-column', 'Shop', parent: 'Insights');
+
+    $shop = sidebarFor($admin)['Shop'];
+
+    // A link that gets children keeps itself as the submenu's first link.
+    expect($shop[0])->toMatchArray(['label' => 'Products', 'href' => 'shop/products', 'icon' => 'package'])
+        ->and(array_column($shop[0]['items'], 'label'))->toBe(['Products', 'Categories']);
+    // A parent made for its children takes the first one's address and icon.
+    expect($shop[1])->toMatchArray(['label' => 'Promotions', 'href' => 'shop/vouchers', 'icon' => 'credit-card'])
+        ->and(array_column($shop[1]['items'], 'label'))->toBe(['Vouchers', 'Flash sales', 'Pricing rules']);
+
+    // A user who sees only one link of a submenu gets that link alone.
+    $editor = User::query()->create(['name' => 'Ed', 'email' => 'ed@example.com', 'password' => bcrypt('x')]);
+    $shop = sidebarFor($editor)['Shop'];
+    expect(array_column($shop, 'label'))->toBe(['Products', 'Promotions', 'Stats'])
+        ->and($shop[2])->toBe(['label' => 'Stats', 'href' => 'shop/stats', 'icon' => 'chart-column', 'external' => false]);
+});
+
+it('takes submenus from hooks too', function () {
+    $admin = actingAsSuperAdmin();
+    Sunrice::navigationUsing(fn (array $groups) => [...$groups, ['label' => 'Shop', 'items' => [
+        ['label' => 'Orders', 'href' => 'orders', 'icon' => 'package', 'items' => [
+            ['label' => 'All orders', 'href' => 'orders'],
+            ['label' => 'Returns', 'href' => '/returns'],
+        ]],
+    ]]]);
+
+    expect(sidebarFor($admin)['Shop'][0]['items'])->toBe([
+        ['label' => 'All orders', 'href' => 'orders', 'icon' => 'circle', 'external' => false],
+        ['label' => 'Returns', 'href' => '/returns', 'icon' => 'circle', 'external' => true],
+    ]);
+});

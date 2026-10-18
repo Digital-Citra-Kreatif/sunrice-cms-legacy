@@ -128,16 +128,37 @@ class Navigation
             $groups = array_values((array) $hook($groups, $user));
         }
 
-        return array_map(fn (array $group): array => [
+        return array_values(array_map(fn (array $group): array => [
             'label' => (string) $group['label'],
-            'items' => array_values(array_map(fn (array $item): array => [
-                'label' => (string) $item['label'],
-                'href' => (string) $item['href'],
-                'icon' => (string) ($item['icon'] ?? 'circle'),
-                // Outside the admin: a plain link, not an admin (Inertia) visit.
-                'external' => static::isExternal((string) $item['href']),
-            ], (array) $group['items'])),
-        ], array_filter($groups, fn ($group) => is_array($group) && ! empty($group['items'])));
+            'items' => array_values(array_map(fn (array $item): array => static::item($item), (array) $group['items'])),
+        ], array_filter($groups, fn ($group) => is_array($group) && ! empty($group['items']))));
+    }
+
+    /**
+     * One sidebar link, with its submenu (`items`) when it has more than one
+     * link; a submenu of one is shown as that link.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    protected static function item(array $item): array
+    {
+        $children = array_values(array_filter((array) ($item['items'] ?? []), 'is_array'));
+        if (count($children) === 1) {
+            return static::item($children[0]);
+        }
+        $out = [
+            'label' => (string) $item['label'],
+            'href' => (string) $item['href'],
+            'icon' => (string) ($item['icon'] ?? 'circle'),
+            // Outside the admin: a plain link, not an admin (Inertia) visit.
+            'external' => static::isExternal((string) $item['href']),
+        ];
+        if ($children !== []) {
+            $out['items'] = array_map(fn (array $child): array => static::item($child), $children);
+        }
+
+        return $out;
     }
 
     /**
@@ -163,13 +184,41 @@ class Navigation
             $index = array_search($item['group'], array_column($groups, 'label'), true);
             if ($index === false) {
                 $manage = array_search('Manage', array_column($groups, 'label'), true);
-                array_splice($groups, $manage === false ? count($groups) : $manage, 0, [['label' => $item['group'], 'items' => [$link]]]);
-            } else {
-                $groups[$index]['items'][] = $link;
+                array_splice($groups, $manage === false ? count($groups) : $manage, 0, [['label' => $item['group'], 'items' => []]]);
+                $index = array_search($item['group'], array_column($groups, 'label'), true);
             }
+            $groups[$index]['items'] = static::place((array) $groups[$index]['items'], $link, $item['parent'] ?? null);
         }
 
         return $groups;
+    }
+
+    /**
+     * Add a link to a group's items, or under the item labelled $parent.
+     * A parent that was a link itself keeps it as its submenu's first link.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @param  array<string, mixed>  $link
+     * @return array<int, array<string, mixed>>
+     */
+    protected static function place(array $items, array $link, ?string $parent): array
+    {
+        if ($parent === null) {
+            $items[] = $link;
+
+            return $items;
+        }
+        foreach ($items as $i => $item) {
+            if (($item['label'] ?? null) === $parent) {
+                $children = (array) ($item['items'] ?? []);
+                $items[$i]['items'] = [...($children === [] ? [array_diff_key($item, ['items' => true])] : $children), $link];
+
+                return $items;
+            }
+        }
+        $items[] = ['label' => $parent, 'href' => $link['href'], 'icon' => $link['icon'], 'items' => [$link]];
+
+        return $items;
     }
 
     protected static function isExternal(string $href): bool
