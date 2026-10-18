@@ -344,7 +344,10 @@ export function DataTable<T extends { id: number | string }>({
                                                     }
                                                 />
                                             </TableCell>}
-                                            {visibleColumns.map((c) => (
+                                            {visibleColumns.map((c) => c.type === 'actions' ? (
+                                                // Row buttons stay outside the row's link, or clicking them opens the row.
+                                                <TableCell key={c.key} className="w-px text-right">{cellValue(row, c)}</TableCell>
+                                            ) : (
                                                 <TableCell key={c.key}>
                                                     {/* Long values are cut with "…" so no column grows too wide; hover shows all. */}
                                                     <div className="max-w-80 truncate" title={cellTitle(row, c)}>

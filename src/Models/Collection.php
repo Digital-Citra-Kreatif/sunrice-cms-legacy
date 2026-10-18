@@ -254,7 +254,7 @@ class Collection extends Model
     protected ?array $archiveSchemaCache = null;
 
     /**
-     * Fields of the listing page (Structure → Collections → Listing
+     * Fields of the listing page (Manage → Collections → Listing
      * blueprint), or null when none is chosen.
      */
     public function archiveSchema(): ?BlueprintSchema
