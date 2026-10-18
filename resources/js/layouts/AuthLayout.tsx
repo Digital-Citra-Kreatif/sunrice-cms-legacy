@@ -18,6 +18,7 @@ export default function AuthLayout({ children, title, description }: AuthLayoutP
     title ??= login.title;
     description ??= login.intro;
     const [firstLine, ...moreLines] = login.headline.split('\n');
+    // The side panel keeps the window's height even with a short image (lg:min-h below).
     const split = login.layout !== 'centered';
     const mark = (
         <>
@@ -29,7 +30,7 @@ export default function AuthLayout({ children, title, description }: AuthLayoutP
         <div className={cn('sunrice-shell grid min-h-svh bg-background p-4', split && 'lg:grid-cols-2 lg:gap-4')}>
             <Head title={title} />
             {split && (
-                <aside className="sunrice-atmosphere relative hidden flex-col justify-between overflow-hidden rounded-xl p-10 lg:flex xl:p-14">
+                <aside className="sunrice-atmosphere relative hidden flex-col justify-between overflow-hidden rounded-xl p-10 lg:flex lg:min-h-[calc(100svh-2rem)] xl:p-14">
                     <div className="flex items-center gap-3 text-lg font-semibold tracking-tight">{mark}</div>
                     <div className="relative z-10 mt-12">
                         <p className="mb-5 text-xs font-medium tracking-[0.18em] uppercase">{login.eyebrow}</p>
