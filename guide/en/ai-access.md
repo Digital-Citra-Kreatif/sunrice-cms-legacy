@@ -23,6 +23,8 @@ Everything the agent changes goes through the same checks as working in the admi
 4. A window, **Your new token**, shows the token. Click **Copy** and keep it somewhere safe for the next step.
 5. Click **I've copied it**.
 
+![The Your new token window with the token, the Copy button and the I've copied it button marked](images/ai-access-new-token.webp)
+
 > [!WARNING]
 > The token is shown only once. If you lose it, revoke it and create a new one. Treat it like a password: anyone who has it can work in your site as you.
 
@@ -90,6 +92,9 @@ Within your permissions, an agent can work with:
 The **Your tokens** list shows each token's **Name**, when it was **Last used** and when it was **Created**. You only see your own tokens.
 
 1. Click the bin icon on the token's row.
+
+   ![The Your tokens list with the Name, Last used and Created columns and the bin icon on a token's row marked](images/ai-access-revoke.webp)
+
 2. Confirm. Agents using that token can no longer connect.
 
 ## Safety tips

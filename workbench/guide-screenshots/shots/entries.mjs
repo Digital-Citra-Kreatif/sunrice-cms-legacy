@@ -80,8 +80,23 @@ export default [
             await h.hide('main a:has-text("Export")');
             await h.click('main [data-slot="select-trigger"]:has-text("Trash")');
         },
-        mark: ['[data-slot="select-content"] [role="option"]:has-text("Trashed")'],
+        mark: [{ selector: '[data-slot="select-content"] [role="option"]:has-text("Trashed")', label: '1' }],
         clip: ['main [data-slot="select-trigger"]:has-text("Status")', '[data-slot="select-content"]'],
+    },
+    {
+        // "Trash, restore and delete", steps 2-3: the trashed articles, one ticked (nothing restored).
+        name: 'entries-trash',
+        url: `${articles}?filters%5Btrashed%5D=only`,
+        before: async (page, h) => {
+            await page.locator('main button[aria-label="Select row"]').nth(0).click();
+            await h.waitIdle();
+        },
+        mark: [
+            { selector: 'main button[aria-label="Select row"] >> nth=0', label: '2' },
+            { selector: 'main button:text-is("Restore")', label: '3' },
+            { selector: 'main button:text-is("Delete forever")', label: '3' },
+        ],
+        clip: ['main input[aria-label="Search"]', 'main table'],
     },
     {
         // "Revisions": step 1.

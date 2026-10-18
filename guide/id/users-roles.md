@@ -40,14 +40,14 @@ Tidak ada halaman profil terpisah. Jika Anda lupa kata sandi sendiri, gunakan **
 
 ### Menghapus pengguna
 
-1. Di daftar **Users**, klik baris orang tersebut, lalu klik tombol tempat sampah di sebelah **Save** di bagian atas halamannya.
+1. Di daftar **Users**, klik ikon tempat sampah di samping orang tersebut. (Anda juga dapat membuka halaman orang tersebut dan mengklik tombol tempat sampah di sebelah **Save** di bagian atas.)
 2. Jika orang tersebut pernah membuat entri atau mengunggah file, pilih apa yang terjadi dengan konten itu:
    - **Move it to another user**: pilih siapa yang mengambil alih kontennya.
    - **Keep it without an author**: semuanya tetap ada; "Created by" tidak menampilkan siapa pun.
    - **Delete their entries**: entri mereka dipindahkan ke tempat sampah dan hilang dari situs. File yang diunggah tetap disimpan.
 3. Klik **Delete user** (atau **Delete user and entries**).
 
-![Dialog hapus pengguna dengan pilihan untuk konten orang tersebut dan tombol Delete user](images/users-roles-delete-user.webp)
+![Ikon tempat sampah pada baris seseorang di daftar Users, dan dialog hapus pengguna yang terbuka dengan pilihan untuk konten orang tersebut dan tombol Delete user](images/users-roles-delete-user.webp)
 
 > [!WARNING]
 > Menghapus pengguna tidak dapat dibatalkan. Jika seseorang hanya perlu rehat sementara, cabut perannya saja: ia tidak dapat lagi memakai admin, dan Anda dapat mengembalikan perannya nanti.

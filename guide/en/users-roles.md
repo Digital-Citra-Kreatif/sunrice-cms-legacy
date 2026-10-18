@@ -40,14 +40,14 @@ There is no separate profile page. If you forget your own password, use **Forgot
 
 ### Deleting a user
 
-1. In the **Users** list, click the person's row, then click the bin button next to **Save** at the top of their page.
+1. In the **Users** list, click the bin next to the person. (You can also open the person's page and click the bin button next to **Save** at the top.)
 2. If they created entries or uploaded files, choose what happens to them:
    - **Move it to another user**: pick who takes over their content.
    - **Keep it without an author**: everything stays; "Created by" shows no one.
    - **Delete their entries**: their entries go to the trash and off the site. Uploaded files are kept.
 3. Click **Delete user** (or **Delete user and entries**).
 
-![The Delete user dialog with the choices for the person's content and the Delete user button](images/users-roles-delete-user.webp)
+![The bin on a person's row in the Users list, and the Delete user dialog it opens with the choices for the person's content and the Delete user button](images/users-roles-delete-user.webp)
 
 > [!WARNING]
 > Deleting a user can't be undone. If someone only needs a break, remove their roles instead: they can no longer use the admin, and you can give the roles back later.

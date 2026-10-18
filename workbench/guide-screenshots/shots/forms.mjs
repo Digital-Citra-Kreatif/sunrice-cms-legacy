@@ -4,6 +4,8 @@ const sidebar = '[data-sidebar="sidebar"]';
 const card = (title) => `main [data-slot="card"]:has(> * button:text-is("${title}")), main [data-slot="card"]:has([data-slot="card-title"]:text-is("${title}"))`;
 const contact = '/cms/forms/1/edit';
 const submissions = '/cms/forms/1/submissions';
+// "Job application": its CV field is a file upload.
+const applications = '/cms/forms/3/submissions';
 
 export default [
     {
@@ -36,20 +38,23 @@ export default [
         clip: ['main h1', 'main button:text-is("Save form")', card('Details')],
     },
     {
-        // "Add and arrange fields": the Add field choices, an opened field, the grip and the bin.
+        // "Add and arrange fields": the Add field choices, the opened Subject
+        // field with its options, a grip and a bin.
         name: 'forms-fields',
         url: contact,
-        viewport: { width: 1280, height: 1100 },
+        viewport: { width: 1280, height: 1300 },
         before: async (page, h) => {
-            await h.click('main button:has-text("Email")');
+            await h.click('main button:has-text("Subject")');
+            // All four options in view, as if the box were dragged taller.
+            await page.locator('main textarea[placeholder^="value|Label"]').evaluate((box) => { box.style.height = `${box.scrollHeight + 2}px`; });
             await h.click('main [role=combobox]:has-text("Add field")');
         },
         mark: [
             { selector: '[role=listbox]', label: '1' },
             // The opened field: from its title row to its last setting.
-            { selector: ['main button:has-text("Email")', 'main [aria-label="Remove Email"]', 'main label:text-is("Instructions") >> xpath=..'], label: '2' },
-            { selector: 'main [aria-label="Drag to reorder"] >> nth=2', label: '3' },
-            { selector: 'main [aria-label="Remove Subject"]', label: '4' },
+            { selector: ['main button:has-text("Subject")', 'main [aria-label="Remove Subject"]', 'main label:text-is("Instructions") >> xpath=..', 'main label:has-text("Allow multiple")'], label: '2' },
+            { selector: 'main [aria-label="Drag to reorder"] >> nth=3', label: '3' },
+            { selector: 'main [aria-label="Remove Message"]', label: '4' },
         ],
         clip: [card('Fields'), '[role=listbox]'],
     },
@@ -77,5 +82,15 @@ export default [
         },
         mark: ['[role=dialog] button:has-text("Delete submission")'],
         clip: '[role=dialog]',
+    },
+    {
+        // "View submissions", step 4: an application's window with the Download link of its CV.
+        name: 'forms-submission-download',
+        url: applications,
+        before: async (page, h) => {
+            await h.click('main tbody tr >> nth=0');
+        },
+        mark: [{ selector: '[role=dialog] a:text-is("Download")', label: '4' }],
+        clip: ['[role=dialog] [data-slot="dialog-header"]', '[role=dialog] dl'],
     },
 ];

@@ -1,11 +1,13 @@
 // Screenshots for guide/en/taxonomies.md (and guide/id/taxonomies.md).
-// The demo's Categories and Tags are flat (not hierarchical), so there is
-// no Parent card to show.
+// Categories are hierarchical (Design guides and Business guides sit under
+// Guides); Tags are flat. Nothing is saved or deleted.
 
 const sidebar = '[data-sidebar="sidebar"]';
 const card = (title) => `main [data-slot="card"]:has([data-slot="card-title"]:text-is("${title}"))`;
 const terms = '/cms/taxonomies/categories/terms';
 const news = `${terms}/1/edit`;
+const designGuides = `${terms}/10/edit`;
+const parentFilter = 'main [data-slot="select-trigger"]:has-text("Parent")';
 
 export default [
     {
@@ -18,6 +20,17 @@ export default [
         ],
     },
     {
+        // "Managing terms": the Parent filter of a hierarchical taxonomy, opened.
+        name: 'taxonomies-parent-filter',
+        url: terms,
+        before: async (page, h) => {
+            await h.click(parentFilter);
+        },
+        // The open list covers the button: mark the list.
+        mark: ['[data-slot="select-content"]'],
+        clip: ['main p:has-text("Drag terms")', '[data-slot="select-content"]', 'main tbody tr:nth-child(5)'],
+    },
+    {
         // "Create a term", steps 3-6: the new term form.
         name: 'taxonomies-new-term',
         url: `${terms}/create`,
@@ -27,6 +40,7 @@ export default [
         mark: [
             { selector: '#term-title', label: '3' },
             { selector: 'main textarea', label: '4' },
+            { selector: card('Parent'), label: '5' },
             { selector: 'main button:has-text("Create term")', label: '6' },
         ],
         clip: ['main h1', card('SEO'), 'main button:has-text("Create term")'],
@@ -41,6 +55,13 @@ export default [
             'main :text("All changes saved")',
         ],
         clip: ['main h1', card('SEO'), 'main button[type=submit]'],
+    },
+    {
+        // "Nest terms": Design guides, under Guides in its Parent card, and Save.
+        name: 'taxonomies-parent',
+        url: designGuides,
+        mark: [card('Parent'), 'main button[type=submit]:has-text("Save")'],
+        clip: ['main a[aria-label^="Back to"]', card('Parent'), 'main button[type=submit]'],
     },
     {
         // "Translate a term": the ID tab with Title, Slug and Ready.

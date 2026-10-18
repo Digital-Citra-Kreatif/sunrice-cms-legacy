@@ -11,6 +11,19 @@ export default [
         url: '/cms/activity',
     },
     {
+        // "Where a change came from": the log filtered to the AI agent's changes,
+        // with "AI agent · Claude Desktop" in the Source column.
+        name: 'activity-log-ai-agent',
+        url: '/cms/activity?filters%5Bsource%5D=ai',
+        // Wide enough for the Details column (at 1280 the table scrolls sideways).
+        viewport: { width: 1600, height: 800 },
+        mark: [
+            filter('AI agent'),
+            'main tbody tr:nth-child(1) td:has-text("AI agent ·")',
+        ],
+        clip: ['main h1', 'main tbody tr:nth-child(6)'],
+    },
+    {
         // "Reviewing what AI agents did": Source set to AI agent (step 1), search (step 2), Period (step 3).
         name: 'activity-log-filters',
         url: '/cms/activity',
