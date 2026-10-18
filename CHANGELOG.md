@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Content cache** remembers "not found" too: a global set a template asks
+  for but the site doesn't have is no longer looked up on every request
+  (search pages 9 → 6 queries, 404s 6 → 3).
 - **Full-page cache**: requests carrying flashed session data (refilled
   form input, errors, status messages) are never cached or served from the
   cache, so one visitor's typed name and email can't be shown to the next.
