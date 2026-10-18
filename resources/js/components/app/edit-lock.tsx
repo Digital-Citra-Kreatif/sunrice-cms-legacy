@@ -105,9 +105,10 @@ export function useEditLock({ type, id, locale = '', enabled, getUnsaved, leaveT
         };
     }, [enabled, base, locale, renew, post]);
 
-    // Renew while holding (and learn about a takeover).
+    // Renew while holding (and learn about a takeover), and keep trying to
+    // take it when the first request failed (offline, a server error).
     React.useEffect(() => {
-        if (!enabled || state.status !== 'holding') return;
+        if (!enabled || (state.status !== 'holding' && state.status !== 'starting')) return;
         const timer = window.setInterval(() => { void renew(); }, RENEW_EVERY);
         return () => window.clearInterval(timer);
     }, [enabled, state.status, renew]);

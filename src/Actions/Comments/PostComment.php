@@ -86,7 +86,9 @@ class PostComment
             'status' => $status,
             'approved_at' => $status === Comment::APPROVED ? now() : null,
             'locale' => $meta['locale'] ?? app()->getLocale(),
-            'notify_replies' => config('sunrice.comments.reply_notifications') && $email !== null && ! empty($validated['notify_replies']),
+            // Reply emails go to the address typed: without moderation, only signed-in users (whose address is theirs) get them.
+            'notify_replies' => config('sunrice.comments.reply_notifications') && $email !== null && ! empty($validated['notify_replies'])
+                && ($userId !== null || config('sunrice.comments.moderation', 'first_time') !== 'none'),
             'ip_hash' => Comment::hashIp($meta['ip'] ?? null),
             'user_agent' => isset($meta['user_agent']) ? mb_substr((string) $meta['user_agent'], 0, 255) : null,
         ]);

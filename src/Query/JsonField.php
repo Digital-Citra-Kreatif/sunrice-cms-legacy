@@ -65,11 +65,11 @@ class JsonField
                     $q->orWhere(fn (Builder $qq) => static::where($qq, $column, $path, '=', $v, $cast));
                 }
             }),
-            'contains' => $query->whereJsonContains($column.'->'.$path, $value),
+            'contains' => $query->whereJsonContains(static::arrow($column, $path), $value),
             // A list field holding at least one of the values.
             'contains any' => $query->where(function (Builder $q) use ($column, $path, $value): void {
                 foreach ((array) $value as $v) {
-                    $q->orWhereJsonContains($column.'->'.$path, $v);
+                    $q->orWhereJsonContains(static::arrow($column, $path), $v);
                 }
             }),
             '!=' => $query->where(fn (Builder $q) => static::compare($q, $column, $path, '<>', $value, $cast)),
@@ -93,10 +93,10 @@ class JsonField
         }
 
         if ($operator === 'like') {
-            return $query->whereLike($column.'->'.$path, (string) $value);
+            return $query->whereLike(static::arrow($column, $path), (string) $value);
         }
 
-        return $query->where($column.'->'.$path, $operator, $value);
+        return $query->where(static::arrow($column, $path), $operator, $value);
     }
 
     /**
@@ -114,7 +114,13 @@ class JsonField
             return $query->orderByRaw(static::castExpression($query, $column, $path, $cast).' '.$direction);
         }
 
-        return $query->orderBy($column.'->'.$path, $direction);
+        return $query->orderBy(static::arrow($column, $path), $direction);
+    }
+
+    /** "data" + "address.city" → "data->address->city": each dot a level down, as in castExpression. */
+    protected static function arrow(string $column, string $path): string
+    {
+        return $column.'->'.str_replace('.', '->', $path);
     }
 
     /**
@@ -132,7 +138,7 @@ class JsonField
         $col = '"'.str_replace('.', '"."', $column).'"';
         $extract = match ($driver) {
             'pgsql' => "({$col} #>> '{".str_replace('.', ',', $path)."}')",
-            'mysql', 'mariadb' => 'JSON_UNQUOTE(JSON_EXTRACT(`'.str_replace('.', '`.`', $column)."`, '$.\"{$path}\"'))",
+            'mysql', 'mariadb' => 'JSON_UNQUOTE(JSON_EXTRACT(`'.str_replace('.', '`.`', $column)."`, '$.\"".str_replace('.', '"."', $path)."\"'))",
             default => "json_extract({$col}, '$.{$path}')", // sqlite
         };
 

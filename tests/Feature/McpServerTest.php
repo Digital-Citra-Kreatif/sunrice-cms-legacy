@@ -134,7 +134,17 @@ it('audits SEO', function () {
         ->and(collect($audit['duplicates'])->pluck('kind')->all())->toContain('meta title');
 });
 
+it('leaves template writing off unless the site turns it on', function () {
+    // The package default (an app's published config/sunrice.php keeps its own value).
+    expect((require dirname(__DIR__, 2).'/config/sunrice.php')['mcp']['templates'])->toBeFalse();
+    config(['sunrice.mcp.templates' => false]);
+    expect(mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\WriteTemplate::class, ['path' => 'pages/show.blade.php', 'content' => 'x']))['error'])
+        ->toContain('SUNRICE_MCP_TEMPLATES')
+        ->and(mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\GetTemplateGuide::class))['can_write_templates'])->toBeFalse();
+});
+
 it('guides, writes and renders templates', function () {
+    config(['sunrice.mcp.templates' => true]);
     $guide = mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\GetTemplateGuide::class));
     expect($guide['guide'])->toContain('first existing view wins')
         ->and($guide['current_template_map']['collections']['pages']['entry_page']['candidates'][0]['view'])->toBe('sunrice.pages.show')

@@ -23,7 +23,7 @@ class WriteTemplate extends SunriceTool
 
     public static function allowed(?Authenticatable $user): bool
     {
-        return (bool) config('sunrice.mcp.templates', true)
+        return (bool) config('sunrice.mcp.templates', false)
             && $user !== null && method_exists($user, 'hasRole') && $user->hasRole(config('sunrice.super_admin_role'));
     }
 
@@ -36,7 +36,7 @@ class WriteTemplate extends SunriceTool
             'delete' => ['nullable', 'boolean'],
         ]);
         if (! static::allowed($request->user())) {
-            return Response::error('Writing templates runs code on the server, so it needs a super admin, and sunrice.mcp.templates must be on (SUNRICE_MCP_TEMPLATES).');
+            return Response::error('Writing templates runs code on the server, so it needs a super admin, and sunrice.mcp.templates must be on (SUNRICE_MCP_TEMPLATES=true).');
         }
 
         $theme = ($args['target'] ?? 'site') === 'theme';

@@ -195,12 +195,15 @@ return [
     | `sunrice.search` template. Searches the title and field text of
     | published entries that have pages; `collections` limits it to some
     | handles (null = all). The path wins over a page with the same slug.
+    | rate_limit: searches per IP within per_minutes (each one scans the
+    | entries' text).
     */
     'search' => [
         'enabled' => (bool) env('SUNRICE_SEARCH', true),
         'path' => 'search',
         'collections' => null,
         'per_page' => 10,
+        'rate_limit' => ['attempts' => 30, 'per_minutes' => 1],
     ],
 
     'seo' => [
@@ -395,9 +398,10 @@ return [
         'enabled' => env('SUNRICE_MCP_ENABLED', true),
         'path' => 'mcp',
         'local_user' => env('SUNRICE_MCP_USER'),
-        // Super admins' agents may write Blade templates and theme files
-        // (Blade runs PHP: turn off where that isn't wanted).
-        'templates' => env('SUNRICE_MCP_TEMPLATES', true),
+        // Super admins' agents may write Blade templates and theme files.
+        // Off unless asked for: Blade runs PHP, so a leaked super admin
+        // token could run code on the server.
+        'templates' => env('SUNRICE_MCP_TEMPLATES', false),
         // read_error_log: recent errors from the Laravel log, secrets masked.
         'error_log' => env('SUNRICE_MCP_ERROR_LOG', true),
         'log_path' => env('SUNRICE_MCP_LOG_PATH'), // default storage/logs

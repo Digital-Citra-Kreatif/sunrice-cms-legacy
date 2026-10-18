@@ -146,17 +146,27 @@ class Comment extends Model
         };
     }
 
+    /**
+     * Signed-in users by their account. A guest's typed email proves
+     * nothing, so it only counts earlier guest comments, and never the
+     * email of an account (whose owner signs in to be trusted).
+     */
     protected static function hasApprovedBefore(?string $email, ?int $userId): bool
     {
-        if ($userId === null && ($email === null || $email === '')) {
+        if ($userId !== null) {
+            return static::query()->approved()->where('user_id', $userId)->exists();
+        }
+        if ($email === null || $email === '') {
+            return false;
+        }
+        $email = mb_strtolower($email);
+        /** @var class-string<Model> $users */
+        $users = config('sunrice.auth.user_model');
+        if ($users::query()->where('email', $email)->exists()) {
             return false;
         }
 
-        return static::query()->approved()
-            ->where(fn (Builder $q) => $q
-                ->when($userId !== null, fn (Builder $q) => $q->orWhere('user_id', $userId))
-                ->when($email !== null && $email !== '', fn (Builder $q) => $q->orWhere('author_email', mb_strtolower((string) $email))))
-            ->exists();
+        return static::query()->approved()->whereNull('user_id')->where('author_email', $email)->exists();
     }
 
     /** A visitor's IP, hashed with the app key so it can't be read back. */

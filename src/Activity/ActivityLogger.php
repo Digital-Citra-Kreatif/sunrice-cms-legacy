@@ -47,7 +47,7 @@ use Throwable;
 class ActivityLogger
 {
     /** Attributes whose change alone isn't worth a line. */
-    public const IGNORED = ['updated_at', 'created_at', 'deleted_at', 'sort_order', 'remember_token', 'last_used_at', 'sizes', 'content_published_at', 'is_ready'];
+    public const IGNORED = ['updated_at', 'created_at', 'deleted_at', 'sort_order', 'remember_token', 'last_used_at', 'sizes', 'content_published_at', 'is_ready', 'search_text'];
 
     /** Setting keys that are someone's own preferences, not site changes. */
     public const IGNORED_SETTINGS = ['table_columns.', 'table_per_page.'];

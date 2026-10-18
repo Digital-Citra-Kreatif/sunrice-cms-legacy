@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Str;
 use Sunrice\Frontend\RouteMatcher;
+use Sunrice\Frontend\SiteSearch;
 use Sunrice\Models\Blueprint;
 use Sunrice\Models\Entry;
 use Sunrice\Models\Taxonomy;
@@ -145,4 +146,25 @@ it('serves a default search page and searches inside templates', function () {
     $html = Blade::render('<x-sunrice::search :results="true" collections="products">{{ $component->action }}|{{ $component->query }}|@foreach ($component->results as $e){{ $e->title }};@endforeach</x-sunrice::search>');
 
     expect(trim($html))->toBe(url('/search').'|hat|Sun hat;');
+});
+
+it('searches field values, not field handles, markup or wildcards', function () {
+    createEntry($this->products, 'Café chair', ['summary' => '<p>Kursi <strong>kayu</strong> jati</p><p>50% off</p>']);
+    $titles = fn (string $q) => app(SiteSearch::class)->search($q)->getCollection()->map(fn ($e) => $e->title)->sort()->values()->all();
+
+    expect($titles('summary'))->toBe([])           // a field handle
+        ->and($titles('strong'))->toBe([])         // a tag
+        ->and($titles('kayu jati'))->toBe(['Café chair'])
+        ->and($titles('Kursi kayu'))->toBe(['Café chair'])
+        ->and($titles('café'))->toBe(['Café chair'])
+        ->and($titles('50% off'))->toBe(['Café chair'])
+        ->and($titles('%'))->toBe(['Café chair'])  // a literal percent sign, not "anything"
+        ->and($titles('_'))->toBe([]);
+});
+
+it('limits searches per visitor', function () {
+    config(['sunrice.search.rate_limit' => ['attempts' => 2, 'per_minutes' => 1]]);
+    $this->get('/search?q=linen')->assertOk();
+    $this->get('/search?q=linen')->assertOk();
+    $this->get('/search?q=linen')->assertStatus(429);
 });

@@ -255,3 +255,27 @@ it('lines up replies below the deepest level', function () {
         ->and($bodies($tree[0]['replies']))->toBe(['b', 'c', 'd', 'e'])
         ->and($tree[0]['replies'][0]['replies'])->toBe([]);
 });
+
+it('doesn\'t trust a guest using an account\'s email, or let them silence a moderator', function () {
+    app(SyncPermissions::class)->handle();
+    $editors = Role::findOrCreate('Editor', 'web');
+    $editors->givePermissionTo('sunrice.comments.moderate');
+    $editor = User::query()->create(['name' => 'Ed', 'email' => 'ed@example.com', 'password' => 'x']);
+    $editor->assignRole($editors);
+    Comment::factory()->create(['entry_id' => $this->entry->id, 'user_id' => $editor->id, 'author_email' => 'ed@example.com']);
+
+    post("/sunrice/comments/{$this->entry->id}", guestComment(['author_name' => 'Ed', 'author_email' => 'ed@example.com', 'body' => 'Buy pills']));
+
+    expect(Comment::query()->latest('id')->first()->status)->toBe(Comment::PENDING);
+    Mail::assertQueued(NewCommentNotification::class, fn (NewCommentNotification $mail) => $mail->hasTo('ed@example.com'));
+});
+
+it('lets only signed-in users ask for reply emails when comments aren\'t moderated', function () {
+    config(['sunrice.comments.moderation' => 'none']);
+    post("/sunrice/comments/{$this->entry->id}", guestComment(['author_email' => 'someone-else@example.com', 'notify_replies' => '1']));
+    expect(Comment::query()->latest('id')->first()->notify_replies)->toBeFalse();
+
+    $this->actingAs(User::query()->create(['name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'x']));
+    post("/sunrice/comments/{$this->entry->id}", ['body' => 'Signed in', 'notify_replies' => '1']);
+    expect(Comment::query()->latest('id')->first()->notify_replies)->toBeTrue();
+});

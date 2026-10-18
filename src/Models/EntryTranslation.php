@@ -40,6 +40,9 @@ class EntryTranslation extends Model
 
     protected $guarded = [];
 
+    /** Derived from data for site search: not part of what the entry says. */
+    protected $hidden = ['search_text'];
+
     protected $attributes = [
         'data' => '{}',
         'seo' => '{}',
@@ -62,6 +65,37 @@ class EntryTranslation extends Model
     {
         // Hidden while its collection is deleted (see HiddenWithParent).
         static::addGlobalScope(new HiddenWithParent('collection_id', 'sunrice_collections'));
+
+        // What site search reads: the field values, without handles or markup.
+        static::saving(function (EntryTranslation $translation): void {
+            if ($translation->isDirty('data') || ! $translation->exists || $translation->getAttribute('search_text') === null) {
+                $translation->setAttribute('search_text', static::searchText((array) $translation->data));
+            }
+        });
+    }
+
+    /**
+     * Field values as plain text: every string and number, HTML tags and
+     * entities removed, whitespace collapsed.
+     *
+     * @param  array<array-key, mixed>  $data
+     */
+    public static function searchText(array $data): string
+    {
+        $parts = [];
+        array_walk_recursive($data, function (mixed $value) use (&$parts): void {
+            if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
+                return;
+            }
+            // A space before each tag keeps "<p>a</p><p>b</p>" two words.
+            $text = html_entity_decode(strip_tags(str_replace('<', ' <', (string) $value)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+            if ($text !== '') {
+                $parts[] = $text;
+            }
+        });
+
+        return implode(' ', $parts);
     }
 
     /** @return BelongsTo<Entry, $this> */

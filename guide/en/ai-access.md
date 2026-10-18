@@ -85,7 +85,7 @@ Within your permissions, an agent can work with:
 > The error log can contain visitors' personal data, such as email addresses. Passwords and keys are hidden, but only give **Let AI agents read the error log** to people who may see that data. By default, only Administrators have it.
 
 > [!TECHNICAL]
-> The allowed commands are listed in `sunrice.mcp.commands` in `config/sunrice.php`. `SUNRICE_MCP_TEMPLATES=false` turns off template writing and `SUNRICE_MCP_ERROR_LOG=false` turns off reading the error log. Each token may make 300 requests a minute. See [Configuration](docs:ai-agents.md#configuration) and [Safety](docs:ai-agents.md#safety).
+> The allowed commands are listed in `sunrice.mcp.commands` in `config/sunrice.php`. Template writing is off until `SUNRICE_MCP_TEMPLATES=true` turns it on (super admins only) and `SUNRICE_MCP_ERROR_LOG=false` turns off reading the error log. Each token may make 300 requests a minute. See [Configuration](docs:ai-agents.md#configuration) and [Safety](docs:ai-agents.md#safety).
 
 ## Revoking a token
 
