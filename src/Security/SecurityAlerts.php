@@ -261,7 +261,7 @@ class SecurityAlerts
         $actor = auth(config('sunrice.auth.guard', 'web'))->id() ?? $e->ip;
         $count = $this->hit("{$rule}|{$actor}", $minutes);
         if ($limit > 0 && $count === $limit) {
-            $name = $e->line?->user_name ?? 'Someone';
+            $name = $e->line->user_name ?? 'Someone';
             $this->alert($rule, (string) $actor, $title, $e, $name.' '.str_replace(':count', (string) $count, $what), $advice);
         }
     }
