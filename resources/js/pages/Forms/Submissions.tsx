@@ -123,8 +123,9 @@ export default function Submissions({ form, submissions, filters }: Props) {
                             <TableCell>{s.id}</TableCell>
                             <TableCell className="whitespace-nowrap" title={s.created_at}>{formatDate(s.created_at)}</TableCell>
                             {handles.map((h) => (
-                                <TableCell key={h} className="max-w-xs">
-                                    {fileFields.has(h) && s.data[h] ? download(s, h) : <span className="block truncate">{shorten(asText(s.data[h]))}</span>}
+                                <TableCell key={h}>
+                                    {/* Width on the span: tables ignore a cell's max-width, and long answers pushed the delete button out of view. */}
+                                    {fileFields.has(h) && s.data[h] ? download(s, h) : <span className="block max-w-48 truncate" title={asText(s.data[h])}>{shorten(asText(s.data[h]))}</span>}
                                 </TableCell>
                             ))}
                             {canDelete && (

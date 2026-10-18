@@ -265,7 +265,7 @@ export default function GlobalForm({ globalSet, blueprint, values, translated, v
                         <p className="text-center text-xs text-muted-foreground">
                             {dirty ? (
                                 <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-amber-500" /> Unsaved changes</span>
-                            ) : !isNew && 'All changes saved'}
+                            ) : isNew ? 'Not saved yet' : 'All changes saved'}
                             <span className="hidden sm:inline"> · Ctrl/⌘ S</span>
                         </p>
                     )}

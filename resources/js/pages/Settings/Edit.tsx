@@ -534,7 +534,7 @@ function CommentsCard({ value, onChange, roles, captchaConfigured, errors }: {
     return (
         <CollapsibleCard
             title="Comments"
-            description="For collections with Allow comments on (Structure → Collections → Pages & URLs)."
+            description="For collections with Allow comments on (Manage → Collections → Pages & URLs)."
             storageKey="settings:comments"
             hasErrors={hasErrors}
             contentClassName="flex flex-col gap-5"
@@ -625,7 +625,7 @@ function CommentsCard({ value, onChange, roles, captchaConfigured, errors }: {
                 </div>
             )}
 
-            {toggle('reply_notifications', 'Let commenters get an email when someone replies', 'Adds a "Notify me of replies" box to the form. Each email has a link to stop them.')}
+            {toggle('reply_notifications', 'Let commenters get an email when someone replies', 'Adds an "Email me when someone replies" box to the form. Each email has a link to stop them.')}
         </CollapsibleCard>
     );
 }

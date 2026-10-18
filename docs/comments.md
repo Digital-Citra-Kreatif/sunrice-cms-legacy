@@ -5,7 +5,7 @@ Moderators approve, answer and remove them in the admin.
 
 ## Turning comments on
 
-1. Open **Structure → Collections**, pick the collection and, under
+1. Open **Manage → Collections**, pick the collection and, under
    **Each entry has its own page**, tick **Allow comments**. Comments need
    a page to show on, so collections without single pages can't have them.
 2. Choose how comments are moderated and protected in
