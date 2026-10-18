@@ -46,6 +46,17 @@ it('saves and deletes forms and syncs permissions', function () {
     expect(Form::query()->find($form->id))->toBeNull();
 });
 
+it('keeps the fields\' settings, such as a select\'s options', function () {
+    $options = [['value' => 'project', 'label' => 'A new project'], ['value' => 'press', 'label' => 'Press']];
+    $form = makeForm([
+        ['handle' => 'subject', 'type' => 'select', 'config' => ['options' => $options, 'multiple' => false]],
+        ['handle' => 'cv', 'type' => 'file', 'config' => ['mimes' => 'pdf, docx', 'max_kb' => 2048]],
+    ]);
+
+    expect($form->fields[0]['config'])->toBe(['options' => $options, 'multiple' => false])
+        ->and($form->fields[1]['config'])->toBe(['mimes' => ['pdf', 'docx'], 'max_kb' => 2048]);
+});
+
 it('validates submissions against the field schema and stores them', function () {
     $form = makeForm();
 
