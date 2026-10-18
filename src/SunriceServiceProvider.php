@@ -27,6 +27,7 @@ use Spatie\ResponseCache\Middlewares\CacheResponse;
 use Sunrice\Activity\ActivityLogger;
 use Sunrice\Activity\ActivityObserver;
 use Sunrice\Http\Middleware\HandleSunriceInertiaRequests;
+use Sunrice\Models\ActivityLog;
 use Sunrice\Models\Asset;
 use Sunrice\Models\Blueprint;
 use Sunrice\Models\Collection;
@@ -51,6 +52,7 @@ use Sunrice\Policies\RolePolicy;
 use Sunrice\Policies\TaxonomyPolicy;
 use Sunrice\Policies\TermPolicy;
 use Sunrice\Policies\UserPolicy;
+use Sunrice\Security\SecurityAlerts;
 use Sunrice\Support\CoreTranslations;
 use Sunrice\Support\SiteSettings;
 use Sunrice\View\Components\Comments as CommentsComponent;
@@ -338,6 +340,10 @@ class SunriceServiceProvider extends PackageServiceProvider
                 if (! in_array($status, [403, 404, 500], true)) {
                     return null;
                 }
+                // Someone repeatedly opening pages they may not see (alert rule).
+                if ($status === 403) {
+                    app(SecurityAlerts::class)->forbidden($request);
+                }
 
                 // An unknown admin URL is answered by the site's catch-all
                 // route, outside the admin middleware: add the admin's shared
@@ -403,6 +409,11 @@ class SunriceServiceProvider extends PackageServiceProvider
         foreach (array_keys($this->app->make(ActivityLogger::class)->observed()) as $model) {
             $model::observe(ActivityObserver::class);
         }
+
+        // Security alerts (Settings → Security): from security events, and
+        // from bursts of removals and pruning in the activity log.
+        Event::listen(Events\SecurityEventRecorded::class, [SecurityAlerts::class, 'handle']);
+        ActivityLog::created(fn (ActivityLog $line) => $this->app->make(SecurityAlerts::class)->activity($line));
     }
 
     protected function registerSchedule(): void

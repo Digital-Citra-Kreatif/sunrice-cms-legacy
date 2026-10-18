@@ -62,10 +62,14 @@ break-in, including attempts by people who aren't signed in yet:
 | `exported` | A CSV export of a table or of a form's submissions (personal data). |
 | `two-factor turned on`, `two-factor turned off` | In Settings → Security or with `sunrice:two-factor`. |
 | `code snippets changed` | Settings → Code snippets, which are printed on every page. |
+| `roles changed`, `permissions changed` | A user's roles or a role's permissions changed (with what was added and removed). |
+| `token created` | A new AI access token. |
+| `many pages refused` | One person was refused many admin pages in a short time. |
+| `alert sent` | A [security alert](security.md) was emailed. |
 
 **Details** shows the reason and the IP; the browser's user agent is kept
-in the line's properties. Role and permission changes, new users and new AI
-tokens are ordinary lines (source Admin).
+in the line's properties. They also drive the email alerts: see
+[Security monitoring](security.md). New users are ordinary lines (source Admin).
 
 - **To a log file too:** set `SUNRICE_SECURITY_LOG_CHANNEL` (config
   `sunrice.security.log_channel`) to a log channel, e.g. `daily`, to also

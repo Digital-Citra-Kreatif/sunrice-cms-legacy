@@ -61,6 +61,7 @@ class LoginController extends Controller
             if (Cache::add('sunrice-login-blocked-logged|'.mb_strtolower($credentials['email']).'|'.$ip, true, 60)) {
                 $security->record('login blocked', SecurityLog::accountFor($credentials['email']), $credentials['email'], [
                     'email' => $credentials['email'],
+                    'scope' => $blocked['scope'],
                     'note' => "too many attempts ({$blocked['scope']})",
                 ]);
             }

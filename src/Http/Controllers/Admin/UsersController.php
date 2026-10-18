@@ -27,6 +27,7 @@ use Sunrice\Models\Asset;
 use Sunrice\Models\Entry;
 use Sunrice\Permissions\PermissionRank;
 use Sunrice\Policies\UserPolicy;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Sunrice;
 
 class UsersController extends Controller
@@ -165,6 +166,7 @@ class UsersController extends Controller
         $user = $model::create(Arr::except($validated, 'roles'));
         $user->syncRoles($validated['roles'] ?? []);
         app(ActivityLogger::class)->record('updated', $user, ['changes' => ['roles']]);
+        static::recordRoleChange($user, [], $validated['roles'] ?? []);
 
         return redirect()->route('sunrice.admin.users.index')->with('success', "User {$user->email} created.");
     }
@@ -199,8 +201,10 @@ class UsersController extends Controller
         if (isset($validated['roles'])) {
             $before = $user->roles->pluck('name')->sort()->values()->all();
             $user->syncRoles($validated['roles']);
-            if ($user->refresh()->roles->pluck('name')->sort()->values()->all() !== $before) {
+            $after = $user->refresh()->roles->pluck('name')->sort()->values()->all();
+            if ($after !== $before) {
                 app(ActivityLogger::class)->record('updated', $user, ['changes' => ['roles']]);
+                static::recordRoleChange($user, $before, $after);
             }
         }
 
@@ -287,5 +291,30 @@ class UsersController extends Controller
         if (! $request->user()->can('assignSuperAdmin', config('sunrice.auth.user_model'))) {
             throw ValidationException::withMessages(['roles' => 'Only a super admin can change who is a super admin.']);
         }
+    }
+
+    /**
+     * A security event for roles given or taken away (alerts look for
+     * roles that grant access to users, roles or settings).
+     *
+     * @param  array<int, string>  $before
+     * @param  array<int, string>  $after
+     */
+    protected static function recordRoleChange(Model $user, array $before, array $after): void
+    {
+        $added = array_values(array_diff($after, $before));
+        $removed = array_values(array_diff($before, $after));
+        if ($added === [] && $removed === []) {
+            return;
+        }
+
+        app(SecurityLog::class)->record('roles changed', $user, null, [
+            'added' => $added,
+            'removed' => $removed,
+            'note' => implode('; ', array_filter([
+                $added === [] ? null : 'added: '.implode(', ', $added),
+                $removed === [] ? null : 'removed: '.implode(', ', $removed),
+            ])),
+        ]);
     }
 }

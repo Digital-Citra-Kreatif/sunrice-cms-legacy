@@ -25,7 +25,7 @@ class DocsController extends Controller
         'Frontend' => ['templates', 'blade-components', 'helpers'],
         'Languages' => ['multilingual', 'translation'],
         'Admin' => ['permissions', 'activity-log', 'extending', 'resources', 'packages', 'ai-agents'],
-        'Operations' => ['mail', 'caching'],
+        'Operations' => ['mail', 'caching', 'security'],
     ];
 
     public function show(?string $page = null): Response

@@ -26,7 +26,7 @@ interface Settings {
     locales: { main: string; available: string[]; names: Record<string, string> };
     code: { head: string | null; body_start: string | null; body_end: string | null };
     branding?: { name: string | null; tagline: string | null; logo: number | null; font: string | null; color: string | null; login?: Partial<Record<keyof LoginSettings, string | number | null>> };
-    security?: { two_factor: boolean };
+    security?: { two_factor: boolean; alerts?: boolean; alert_roles?: string[]; alert_emails?: string[] };
     comments?: Partial<CommentSettings>;
 }
 
@@ -81,6 +81,7 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
     const { adminPath } = usePage<SharedProps>().props;
     const [home, setHome] = React.useState<PickedEntry[]>(homepage ? [homepage] : []);
     const [logo, setLogo] = React.useState(brandLogo);
+    const [alertEmails, setAlertEmails] = React.useState((settings.security?.alert_emails ?? []).join(', '));
     const [newLocale, setNewLocale] = React.useState('');
 
     const form = useForm({
@@ -117,6 +118,9 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
         },
         security: {
             two_factor: !!settings.security?.two_factor,
+            alerts: settings.security?.alerts ?? true,
+            alert_roles: settings.security?.alert_roles ?? [],
+            alert_emails: settings.security?.alert_emails ?? [],
         },
         comments: {
             moderation: settings.comments?.moderation ?? 'first_time',
@@ -469,6 +473,54 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
                                 <code className="font-mono text-xs">php artisan sunrice:two-factor off</code>.
                             </p>
                         </div>
+                    </div>
+                )}
+
+                <label className="flex items-start gap-3">
+                    <Switch checked={form.data.security.alerts} onCheckedChange={(v) => form.setData('security', { ...form.data.security, alerts: v })} />
+                    <span className="grid gap-0.5 text-sm">
+                        <span className="font-medium">Email security alerts</span>
+                        <span className="text-xs text-muted-foreground">
+                            When something may mean a break-in: a locked account, a login from a new place, someone given admin powers, two-factor login turned off, many things deleted at once…
+                        </span>
+                    </span>
+                </label>
+                {form.data.security.alerts && (
+                    <div className="grid gap-4 pl-12">
+                        <div className="grid gap-2">
+                            <Label>Roles</Label>
+                            <div className="flex flex-wrap gap-x-5 gap-y-2">
+                                {roles.map((role) => (
+                                    <label key={role} className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={form.data.security.alert_roles.includes(role)}
+                                            onCheckedChange={(c) => form.setData('security', {
+                                                ...form.data.security,
+                                                alert_roles: c ? [...form.data.security.alert_roles, role] : form.data.security.alert_roles.filter((r) => r !== role),
+                                            })}
+                                        />
+                                        {role}
+                                    </label>
+                                ))}
+                            </div>
+                            <p className="text-xs text-muted-foreground">None ticked: super admins and everyone who can edit settings.</p>
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="security-emails">Also send to</Label>
+                            <Input
+                                id="security-emails"
+                                value={alertEmails}
+                                placeholder="it@example.com"
+                                onChange={(e) => {
+                                    setAlertEmails(e.target.value);
+                                    form.setData('security', { ...form.data.security, alert_emails: e.target.value.split(/[\s,;]+/).filter((email) => email !== '') });
+                                }}
+                            />
+                            <InputError message={Object.entries(errors).find(([key]) => key.startsWith('security.alert_emails'))?.[1]} />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            People also get a "Was this you?" email when their own account logs in from a new place or gets locked. All security events are listed in the activity log under the Security source.
+                        </p>
                     </div>
                 )}
             </CollapsibleCard>

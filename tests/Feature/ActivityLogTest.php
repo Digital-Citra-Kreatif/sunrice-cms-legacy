@@ -29,11 +29,14 @@ use function Pest\Laravel\put;
 /** @return array<int, array{0: string, 1: string, 2: string|null}> action, type, label of each line, oldest first */
 function activityLines(): array
 {
-    return ActivityLog::query()->orderBy('id')->get()
+    // Security events (roles and permissions changed…) have their own tests.
+    return ActivityLog::query()->where('source', '!=', 'security')->orderBy('id')->get()
         ->map(fn (ActivityLog $l) => [$l->action, $l->subject_type, $l->subject_label])->all();
 }
 
 beforeEach(function () {
+    // About the log itself; alerts (an alert line on pruning…) are tested in SecurityAlertsTest.
+    config(['sunrice.security.alerts.enabled' => false]);
     $this->admin = actingAsSuperAdmin();
     ActivityLog::query()->delete();
 });
@@ -99,7 +102,7 @@ it('logs reordering, role permissions and resources', function () {
     put("/cms/roles/{$role->id}", ['permissions' => ['sunrice.access-admin', 'sunrice.view-drafts']])->assertRedirect();
     put("/cms/roles/{$role->id}", ['permissions' => ['sunrice.access-admin', 'sunrice.view-drafts']])->assertRedirect(); // no change
     expect(activityLines())->toBe([['created', 'role', 'Reviewer'], ['updated', 'role', 'Reviewer']])
-        ->and(ActivityLog::query()->latest('id')->first()->properties['changes'])->toBe(['permissions']);
+        ->and(ActivityLog::query()->where('source', '!=', 'security')->latest('id')->first()->properties['changes'])->toBe(['permissions']);
     ActivityLog::query()->delete();
 
     app(Sunrice\Sunrice::class)->registerResource(ProductResource::class);
