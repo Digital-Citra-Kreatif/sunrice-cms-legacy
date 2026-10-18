@@ -17,6 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Models\Form;
 use Sunrice\Models\FormSubmission;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\CsvCell;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -121,6 +122,10 @@ class FormSubmissionsController extends Controller
     public function export(Form $form): StreamedResponse
     {
         Gate::authorize('exportSubmissions', $form);
+        // Submissions hold visitors' personal data.
+        app(SecurityLog::class)->record('exported', null, "{$form->title} submissions", [
+            'note' => "{$form->title} submissions (CSV, {$form->submissions()->count()} rows)",
+        ]);
 
         return response()->streamDownload(function () use ($form): void {
             $out = fopen('php://output', 'w');

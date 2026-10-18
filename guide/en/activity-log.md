@@ -47,11 +47,12 @@ The user's name is stored as it was at the time, so lines stay readable even aft
 
 ### Where a change came from
 
-The **Source** column has three values:
+The **Source** column has four values:
 
 - **Admin**: someone working in the admin.
 - **AI agent**: an AI agent connected through [AI access](ai-access.md). The name of the access token follows, for example `AI agent · Claude Desktop`. The **User** is the person who owns that token.
 - **System**: a task run on the server, such as an import or an automatic translation.
+- **Security**: a security event, such as a login, a wrong password, a locked account or two-factor login being turned off. See [Security events](#security-events).
 
 ![The activity log with Source set to AI agent: every line reads AI agent · Claude Desktop, with the user who owns the token](images/activity-log-ai-agent.webp)
 
@@ -60,7 +61,7 @@ The **Source** column has three values:
 Above the table are a search box and filters. Combine them to narrow the list:
 
 - **Period**: **Last 24 hours**, **Last 7 days**, **Last 30 days** or **Last 90 days**.
-- **Source**: **Admin**, **AI agent** or **System**.
+- **Source**: **Admin**, **AI agent**, **System** or **Security**.
 - **Action**: for example only "deleted".
 - **Type**: what kind of thing changed, such as entry, term or setting.
 - **User**: one person, or **System**.
@@ -77,6 +78,28 @@ The search box (**Search by name, user or token…**) finds lines by the name of
 
 > [!TIP]
 > To answer "who deleted this page?", search for the page's title and set **Action** to deleted or trashed.
+
+### Security events
+
+Set **Source** to **Security** to see who logged in and what went wrong, including attempts by people who never got in:
+
+- **logged in** / **logged out**: an admin login and logout.
+- **login failed**: a wrong password. The **User** is the account whose email was typed, or the email itself when no account has it.
+- **login blocked** and **account locked**: too many wrong passwords or login codes. {panel} makes the person wait.
+- **login code failed**: a wrong two-factor login code.
+- **password reset requested** / **password reset**: someone used **Forgot password?**, or set a new password.
+- **token used from new IP**: an AI access token was used from a different place than before. If nobody on your team moved, revoke it on **AI access**.
+- **upload blocked**: someone tried to upload a script or program, such as a `.php` file.
+- **exported**: a list or a form's submissions was downloaded as CSV.
+- **two-factor turned on/off** and **code snippets changed**: settings that protect the admin or run on every page.
+
+**Details** shows the reason and the IP address the attempt came from.
+
+> [!WARNING]
+> A burst of **login failed** lines for one account, an **account locked**, or a **logged in** from an IP you don't recognise can mean someone is trying to break in. Ask the person whether it was them, and change their password if it wasn't.
+
+> [!TECHNICAL]
+> Security events can also be written to a log file for server tools: set `SUNRICE_SECURITY_LOG_CHANNEL` (for example `daily`) in `.env`. See [Security events](docs:activity-log.md#security-events).
 
 ## Pruning old entries
 

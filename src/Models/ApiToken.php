@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $token
  * @property Carbon|null $last_used_at
+ * @property string|null $last_used_ip
  * @property Carbon|null $expires_at
  * @property Carbon|null $created_at
  */

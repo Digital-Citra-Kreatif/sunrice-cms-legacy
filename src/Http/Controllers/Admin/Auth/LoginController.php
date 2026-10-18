@@ -6,16 +6,19 @@ namespace Sunrice\Http\Controllers\Admin\Auth;
 
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Auth\LoginThrottle;
 use Sunrice\Auth\TwoFactorLogin;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\Branding;
 use Throwable;
 
@@ -44,7 +47,7 @@ class LoginController extends Controller
         return Inertia::render('Auth/Login');
     }
 
-    public function store(Request $request, TwoFactorLogin $twoFactor, LoginThrottle $throttle): RedirectResponse
+    public function store(Request $request, TwoFactorLogin $twoFactor, LoginThrottle $throttle, SecurityLog $security): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
@@ -54,6 +57,14 @@ class LoginController extends Controller
 
         $ip = (string) $request->ip();
         if (($blocked = $throttle->blocked($credentials['email'], $ip)) !== null) {
+            // Once a minute per email and IP: an attack shouldn't flood the log.
+            if (Cache::add('sunrice-login-blocked-logged|'.mb_strtolower($credentials['email']).'|'.$ip, true, 60)) {
+                $security->record('login blocked', SecurityLog::accountFor($credentials['email']), $credentials['email'], [
+                    'email' => $credentials['email'],
+                    'note' => "too many attempts ({$blocked['scope']})",
+                ]);
+            }
+
             throw ValidationException::withMessages([
                 'email' => $blocked['seconds'] > 120
                     ? __('Too many login attempts. Try again in :minutes minutes.', ['minutes' => (int) ceil($blocked['seconds'] / 60)])
@@ -82,6 +93,11 @@ class LoginController extends Controller
         if (TwoFactorLogin::enabled()) {
             $user = $guard->getLastAttempted();
             if (($seconds = $twoFactor->lockedFor($user)) > 0) {
+                $security->record('login blocked', $user instanceof Model ? $user : null, $credentials['email'], [
+                    'email' => $credentials['email'],
+                    'note' => 'too many wrong login codes',
+                ]);
+
                 throw ValidationException::withMessages([
                     'email' => __('Too many wrong login codes. Try again in :minutes minutes.', ['minutes' => (int) ceil($seconds / 60)]),
                 ]);
@@ -101,12 +117,18 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+        $user = $guard->user();
+        $security->record('logged in', $user instanceof Model ? $user : null, $credentials['email'], ['email' => $credentials['email']]);
 
         return redirect()->intended(route('sunrice.admin.dashboard'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, SecurityLog $security): RedirectResponse
     {
+        $user = Auth::guard(config('sunrice.auth.guard', 'web'))->user();
+        if ($user instanceof Model) {
+            $security->record('logged out', $user);
+        }
         Auth::guard(config('sunrice.auth.guard', 'web'))->logout();
 
         $request->session()->invalidate();

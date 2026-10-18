@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Http\Controllers\Admin\Auth;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -11,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Auth\TwoFactorLogin;
+use Sunrice\Security\SecurityLog;
 use Throwable;
 
 /** The "enter the code we emailed you" step of two-factor login. */
@@ -32,11 +34,22 @@ class TwoFactorController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SecurityLog $security): RedirectResponse
     {
         $code = (string) $request->validate(['code' => ['required', 'string', 'max:20']])['code'];
 
-        return match ($this->twoFactor->verify($request, $code)) {
+        // Who is logging in, read before verify() clears the pending login.
+        $account = $this->twoFactor->user($request);
+        $account = $account instanceof Model ? $account : null;
+        $result = $this->twoFactor->verify($request, $code);
+        match ($result) {
+            'ok' => $security->record('logged in', $account, null, ['note' => 'with a login code']),
+            'wrong' => $security->record('login code failed', $account, null, ['note' => 'wrong login code']),
+            'locked' => $security->record('login blocked', $account, null, ['note' => 'too many wrong login codes']),
+            default => null,
+        };
+
+        return match ($result) {
             'ok' => redirect()->intended(route('sunrice.admin.dashboard')),
             'wrong' => throw ValidationException::withMessages(['code' => __('That code isn\'t right. Check the latest email and try again.')]),
             'expired' => redirect()->route('sunrice.admin.login')->with('error', __('The login code expired. Log in again for a new one.')),

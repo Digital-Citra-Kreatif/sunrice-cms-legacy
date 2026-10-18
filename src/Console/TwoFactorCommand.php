@@ -6,6 +6,7 @@ namespace Sunrice\Console;
 
 use Illuminate\Console\Command;
 use Sunrice\Auth\TwoFactorLogin;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\SiteSettings;
 
 /**
@@ -18,7 +19,7 @@ class TwoFactorCommand extends Command
 
     protected $description = 'Turn two-factor (emailed code) login on or off';
 
-    public function handle(): int
+    public function handle(SecurityLog $security): int
     {
         $state = $this->argument('state');
 
@@ -34,9 +35,13 @@ class TwoFactorCommand extends Command
             return self::FAILURE;
         }
 
+        $was = TwoFactorLogin::enabled();
         $stored = SiteSettings::stored();
         $stored['security'] = [...(array) ($stored['security'] ?? []), 'two_factor' => $state === 'on'];
         SiteSettings::save($stored);
+        if ($was !== ($state === 'on')) {
+            $security->record("two-factor turned {$state}", null, null, ['note' => 'with php artisan sunrice:two-factor']);
+        }
 
         $this->components->info("Two-factor login is now {$state}.");
 

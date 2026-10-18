@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Sunrice\Models\Comment;
 use Sunrice\Models\EntryTranslation;
 use Sunrice\Models\Setting;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\Branding;
 use Sunrice\Support\Locales;
 use Sunrice\Support\SiteSettings;
@@ -82,6 +83,11 @@ class SaveSiteSettings
             ]);
         }
 
+        $before = [
+            'two_factor' => (bool) config('sunrice.auth.two_factor'),
+            'code' => array_map(fn (string $key) => (string) config("sunrice.code.{$key}"), ['head' => 'head', 'body_start' => 'body_start', 'body_end' => 'body_end']),
+        ];
+
         SiteSettings::save([
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
@@ -113,6 +119,37 @@ class SaveSiteSettings
         ]);
 
         Setting::set('homepage_entry_id', $validated['homepage_entry_id'] ?? null);
+
+        static::recordSecurityChanges($before);
+    }
+
+    /**
+     * Security events for changes that weaken the admin or touch every
+     * page: two-factor login turned on or off, code snippets changed
+     * (they are printed as-is, so a snippet can run script on the site).
+     *
+     * @param  array{two_factor: bool, code: array<string, string>}  $before
+     */
+    protected static function recordSecurityChanges(array $before): void
+    {
+        $security = app(SecurityLog::class);
+        $twoFactor = (bool) config('sunrice.auth.two_factor');
+        if ($twoFactor !== $before['two_factor']) {
+            $security->record($twoFactor ? 'two-factor turned on' : 'two-factor turned off', null, null, [
+                'note' => $twoFactor ? 'every login now needs an emailed code' : 'logins no longer need an emailed code',
+            ]);
+        }
+
+        $changed = array_keys(array_filter(
+            $before['code'],
+            fn (string $old, string $key) => $old !== (string) config("sunrice.code.{$key}"),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+        if ($changed !== []) {
+            $security->record('code snippets changed', null, null, [
+                'note' => implode(', ', array_map(fn (string $key) => str_replace('_', ' ', $key), $changed)),
+            ]);
+        }
     }
 
     /**
