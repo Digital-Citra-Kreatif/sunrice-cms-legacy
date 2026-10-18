@@ -52,7 +52,43 @@ Sunrice::cachePageUsing(function (Request $request, ?TemplateContext $page): boo
   (`Sunrice\Cache\FullPageCacheProfile`, which extends the package's
   default `CacheAllSuccessfulGetRequests`). It is used unless you set your
   own `responsecache.cache_profile`; then extend Sunrice's profile, or call
-  `Sunrice::shouldCachePage($request)` from yours.
+  `Sunrice::shouldCachePage($request)`, `Sunrice::bypassesPageCache($request)`
+  and `Sunrice::pageCacheLifetime($request)` from yours.
+
+### Visitors who skip the full-page cache
+
+The cache keeps one copy of a page for everyone who isn't signed in to the
+default guard. Some visitors see something of their own on every page (a
+cart count, "Hi, Ana" for a shop account on another guard): they should
+get a freshly rendered page, and theirs must not be kept. Say which with
+`Sunrice::bypassPageCacheUsing()`:
+
+```php
+Sunrice::bypassPageCacheUsing(fn (Request $request): bool => $request->cookies->has('shop_cart'));
+```
+
+The callback runs before the page is looked up, so it can only look at
+the request (cookies, session, guards), not the page. Returning true means
+the visitor is neither served a cached page nor has theirs cached.
+
+Requests carrying data flashed to the session always skip the cache: old
+form input refilled into a form, validation errors, a "thanks for your
+comment" message. They are shown to that visitor only.
+
+### Shorter lifetimes for some pages
+
+Pages stay cached for `responsecache.cache.lifetime_in_seconds`, or until
+the next content change clears the cache. For pages showing something that
+changes without a content change (stock left, a countdown), set a shorter
+lifetime with `Sunrice::pageCacheLifetimeUsing()`:
+
+```php
+Sunrice::pageCacheLifetimeUsing(fn (Request $request, ?TemplateContext $page): ?int =>
+    $page?->collection?->handle === 'products' ? 300 : null);
+```
+
+Return seconds, or null to keep the default. The shortest answer wins, and
+it never makes a page live longer than the configured lifetime.
 
 ## Testing with lots of content
 

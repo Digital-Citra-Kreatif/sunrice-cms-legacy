@@ -71,6 +71,12 @@ class Sunrice
     /** @var array<int, callable> */
     protected array $pageCacheHooks = [];
 
+    /** @var array<int, callable> */
+    protected array $pageCacheBypasses = [];
+
+    /** @var array<int, callable> */
+    protected array $pageCacheLifetimes = [];
+
     public function version(): string
     {
         return '1.0.0';
@@ -309,6 +315,9 @@ class Sunrice
      */
     public function shouldCachePage(Request $request): bool
     {
+        if ($this->bypassesPageCache($request)) {
+            return false;
+        }
         // Signed previews and drafts shown to editors are never cached: a cached
         // copy would be served before the link's signature (and expiry) is checked.
         if ($request->attributes->get('sunrice.preview') === true || $request->attributes->get('sunrice.draft') === true) {
@@ -323,6 +332,65 @@ class Sunrice
         }
 
         return true;
+    }
+
+    /**
+     * Visitors who should neither be served cached pages nor have theirs
+     * cached: the callback receives the Request, before the page is
+     * rendered, and returns true for a visitor whose pages differ (one with
+     * a cart, or signed in to a shop account). The cache only tells apart
+     * visitors signed in to the default guard by itself.
+     */
+    public function bypassPageCacheUsing(callable $bypass): void
+    {
+        $this->pageCacheBypasses[] = $bypass;
+    }
+
+    /**
+     * Whether this request skips the full-page cache: it carries data
+     * flashed to the session (old form input, errors, a status message),
+     * which must not be shown to anyone else, or a bypassPageCacheUsing()
+     * callback says so.
+     */
+    public function bypassesPageCache(Request $request): bool
+    {
+        if ($request->hasSession() && ($request->session()->get('_flash.old', []) !== [] || $request->session()->get('_flash.new', []) !== [])) {
+            return true;
+        }
+        foreach ($this->pageCacheBypasses as $bypass) {
+            if ($bypass($request)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Keep some pages in the full-page cache for less time than
+     * `responsecache.cache.lifetime_in_seconds`. The callback receives
+     * (Request $request, ?TemplateContext $page) and returns seconds, or
+     * null to leave the lifetime alone. The shortest answer wins.
+     */
+    public function pageCacheLifetimeUsing(callable $lifetime): void
+    {
+        $this->pageCacheLifetimes[] = $lifetime;
+    }
+
+    /** The shortest pageCacheLifetimeUsing() answer for this page, or null. */
+    public function pageCacheLifetime(Request $request): ?int
+    {
+        $page = $request->attributes->get('sunrice.page');
+        $page = $page instanceof TemplateContext ? $page : null;
+        $shortest = null;
+        foreach ($this->pageCacheLifetimes as $lifetime) {
+            $seconds = $lifetime($request, $page);
+            if ($seconds !== null) {
+                $shortest = $shortest === null ? (int) $seconds : min($shortest, (int) $seconds);
+            }
+        }
+
+        return $shortest;
     }
 
     /** A $can of addNavigationItem() and friends: null, a permission name or a callable. */
