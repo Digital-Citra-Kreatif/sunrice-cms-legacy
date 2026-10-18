@@ -8,6 +8,7 @@ use Sunrice\Actions\Entries\SaveDraft;
 use Sunrice\Actions\Entries\TrashEntry;
 use Sunrice\Cache\ContentVersion;
 use Sunrice\Events\ContentChanged;
+use Sunrice\Frontend\GlobalsRepository;
 use Sunrice\Models\Entry;
 use Sunrice\Query\EntryQuery;
 use Sunrice\Support\Locales;
@@ -82,4 +83,21 @@ it('bumps on entry delete, term/menu/global/asset changes and scheduled publish'
     $marks['scheduled'] = ContentVersion::current();
     artisan('sunrice:publish-scheduled')->assertSuccessful();
     expect(ContentVersion::current())->toBeGreaterThan($marks['scheduled']);
+});
+
+it('remembers that a global set a template asks for doesn\'t exist', function () {
+    expect(sunrice_global('footer')->get('text'))->toBeNull();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    app()->forgetInstance(GlobalsRepository::class);
+    sunrice_global('footer');
+    expect(collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'sunrice_globals')))->toBeEmpty();
+
+    // Content changes bump the cache version, so a set created later is looked up again.
+    ContentChanged::dispatch('global_saved');
+    app()->forgetInstance(GlobalsRepository::class);
+    DB::flushQueryLog();
+    sunrice_global('footer');
+    expect(collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'sunrice_globals')))->not->toBeEmpty();
 });

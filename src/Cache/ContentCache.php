@@ -15,6 +15,13 @@ use Sunrice\Support\Locales;
  */
 class ContentCache
 {
+    /**
+     * Stands for a null result: Laravel's remember() doesn't store null,
+     * so "not found" (a global set the template asks for but the site
+     * doesn't have) would be looked up again on every request.
+     */
+    protected const NULL = "\0sunrice:null";
+
     public static function enabled(): bool
     {
         return (bool) config('sunrice.cache.enabled', true);
@@ -34,8 +41,9 @@ class ContentCache
 
         $store = Cache::store(config('sunrice.cache.store'));
 
-        /** @var mixed */
-        return $store->remember($fullKey, (int) config('sunrice.cache.ttl', 3600), $callback);
+        $value = $store->remember($fullKey, (int) config('sunrice.cache.ttl', 3600), fn () => $callback() ?? static::NULL);
+
+        return $value === static::NULL ? null : $value;
     }
 
     /**
