@@ -29,8 +29,10 @@ class LoginController extends Controller
      */
     public function create(Request $request): Response|View
     {
-        if (ViewFactory::exists('sunrice::auth.login')) {
-            return ViewFactory::make('sunrice::auth.login', [
+        /** @var view-string $template */
+        $template = 'sunrice::auth.login';
+        if (ViewFactory::exists($template)) {
+            return ViewFactory::make($template, [
                 'branding' => Branding::shared(),
                 'action' => route('sunrice.admin.login.store'),
                 'forgotPasswordUrl' => route('sunrice.admin.password.request'),
