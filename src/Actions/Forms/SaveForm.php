@@ -67,7 +67,7 @@ class SaveForm
         foreach ($validated['fields'] as $i => $field) {
             $config = $attributes['fields'][$i]['config'] ?? null;
             if (is_array($config)) {
-                $validated['fields'][$i]['config'] = [...$config, ...($field['config'] ?? [])];
+                $validated['fields'][$i]['config'] = [...$config, ...(array) ($field['config'] ?? [])];
             }
         }
 
