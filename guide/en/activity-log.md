@@ -53,6 +53,8 @@ The **Source** column has three values:
 - **AI agent**: an AI agent connected through [AI access](ai-access.md). The name of the access token follows, for example `AI agent · Claude Desktop`. The **User** is the person who owns that token.
 - **System**: a task run on the server, such as an import or an automatic translation.
 
+![The activity log with Source set to AI agent: every line reads AI agent · Claude Desktop, with the user who owns the token](images/activity-log-ai-agent.webp)
+
 ## Filtering
 
 Above the table are a search box and filters. Combine them to narrow the list:

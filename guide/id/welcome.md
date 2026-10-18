@@ -24,6 +24,8 @@ Situs Anda mungkin meminta langkah kedua setelah kata sandi. Jika demikian, laya
 2. Ketik kode di kolom **Login code**.
 3. Klik **Verify and log in**.
 
+![Layar Check your email dengan pesan kode, kotak Login code, dan tombol Verify and log in bernomor](images/welcome-two-factor.webp)
+
 Jika email tidak kunjung datang, periksa folder spam, lalu klik **send a new code** (tautan ini aktif setelah menunggu sebentar). Hanya kode terbaru yang berlaku. **Back to log in** membawa Anda kembali ke layar pertama.
 
 > [!TECHNICAL]

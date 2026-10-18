@@ -62,6 +62,15 @@ class SaveForm
             'fields.*.config.max_kb.max' => 'The maximum file size can be at most 2 GB.',
         ])->validate();
 
+        // validated() keeps only the config keys that have rules of their
+        // own (mimes, max_kb): keep the rest too (a select's options, ...).
+        foreach ($validated['fields'] as $i => $field) {
+            $config = $attributes['fields'][$i]['config'] ?? null;
+            if (is_array($config)) {
+                $validated['fields'][$i]['config'] = [...$config, ...(array) ($field['config'] ?? [])];
+            }
+        }
+
         $form ??= new Form;
         $form->fill([
             'handle' => $validated['handle'] ?? $form->handle,

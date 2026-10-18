@@ -6,6 +6,8 @@ const header = ['main a[aria-label^="Back to"]', 'main h1'];
 const tab = (code) => `main [data-slot="tabs-trigger"][id$="-trigger-${code}"]`;
 // "Recap: our first open studio evening": its Indonesian translation is still a draft.
 const recap = '/cms/collections/articles/entries/18/edit';
+// "Join us at Jakarta Design Week": the English text was published again after the Indonesian one.
+const designWeek = '/cms/collections/articles/entries/13/edit';
 
 const openIndonesian = async (page, h) => {
     await h.click(tab('id'));
@@ -49,6 +51,17 @@ export default [
         },
         mark: ['[data-slot="dropdown-menu-content"] [role="menuitem"]:has-text("Mark ready")'],
         clip: [...header, '[data-slot="dropdown-menu-content"]', tab('id')],
+    },
+    {
+        // "The Outdated badge": the Indonesian tab of an article whose English text changed since.
+        name: 'translations-outdated',
+        url: designWeek,
+        before: async (page, h) => {
+            await openIndonesian(page, h);
+            await page.locator(tab('id')).blur();
+        },
+        mark: ['main [data-slot="badge"]:text-is("Outdated translation")'],
+        clip: [...header, 'main [data-slot="tabs-list"]'],
     },
     {
         // "Who can translate": Maya (Translator) on the main-language tab.

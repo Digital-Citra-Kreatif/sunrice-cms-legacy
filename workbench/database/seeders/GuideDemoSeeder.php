@@ -9,6 +9,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Mcp\Request as McpRequest;
+use RuntimeException;
 use Sunrice\Actions\Assets\CreateFolder;
 use Sunrice\Actions\Assets\UpdateAssetMeta;
 use Sunrice\Actions\Assets\UploadAsset;
@@ -21,6 +23,8 @@ use Sunrice\Actions\Entries\PublishTranslation;
 use Sunrice\Actions\Entries\SaveDraft;
 use Sunrice\Actions\Entries\SetEntryParent;
 use Sunrice\Actions\Entries\SyncEntryTerms;
+use Sunrice\Actions\Entries\TrashEntry;
+use Sunrice\Actions\Forms\SaveForm;
 use Sunrice\Actions\Forms\SubmitForm;
 use Sunrice\Actions\Globals\SaveGlobalValues;
 use Sunrice\Actions\Settings\SaveSiteSettings;
@@ -29,7 +33,9 @@ use Sunrice\Actions\Taxonomies\SaveTerm;
 use Sunrice\Activity\ActivityLogger;
 use Sunrice\Database\Seeders\RolesSeeder;
 use Sunrice\Facades\Sunrice;
+use Sunrice\Mcp\Tools;
 use Sunrice\Models\ActivityLog;
+use Sunrice\Models\ApiToken;
 use Sunrice\Models\Asset;
 use Sunrice\Models\AssetFolder;
 use Sunrice\Models\Collection;
@@ -80,6 +86,9 @@ class GuideDemoSeeder extends Seeder
     /** @var array<string, Entry> */
     protected array $articles = [];
 
+    /** The admin's AI access token that the agent works with. */
+    protected ApiToken $token;
+
     public function run(): void
     {
         if (Collection::withTrashed()->where('handle', 'articles')->exists()) {
@@ -105,6 +114,11 @@ class GuideDemoSeeder extends Seeder
             $this->comments();
             $this->submissions();
             $this->recentWork();
+            // Added later, after the ids above (the shots open some by id).
+            $this->aiAgent();
+            $this->outdatedTranslation();
+            $this->trashedEntries();
+            $this->jobApplications();
         } finally {
             Carbon::setTestNow();
             Auth::guard($this->guard())->forgetUser();
@@ -192,7 +206,7 @@ class GuideDemoSeeder extends Seeder
                 ]],
             ],
             'taxonomies' => [
-                ['handle' => 'categories', 'title' => 'Categories', 'blueprint' => 'category',
+                ['handle' => 'categories', 'title' => 'Categories', 'blueprint' => 'category', 'hierarchical' => true,
                     'settings' => ['has_archive' => true, 'route' => '/blog/category/{slug}', 'titles' => ['id' => 'Kategori']]],
                 ['handle' => 'tags', 'title' => 'Tags',
                     'settings' => ['has_archive' => true, 'route' => '/blog/tag/{slug}', 'titles' => ['id' => 'Tag']]],
@@ -630,6 +644,149 @@ class GuideDemoSeeder extends Seeder
         });
     }
 
+    /**
+     * AI access tokens, and an AI agent (Claude Desktop, connected with the
+     * admin's token) at work: its changes run through the MCP server's own
+     * tools, marked as the agent's in the activity log.
+     */
+    protected function aiAgent(): void
+    {
+        // An older token, unused for months: one to revoke.
+        $this->act($this->admin, 124, '15:20', function (): void {
+            [$cursor] = ApiToken::issue($this->admin->id, 'Cursor on office PC');
+            $cursor->forceFill(['last_used_at' => $this->today->copy()->setTimezone(date_default_timezone_get())->subDays(26)->setTime(11, 42)])->saveQuietly();
+        });
+        $this->act($this->admin, 22, '09:10', function (): void {
+            [$this->token] = ApiToken::issue($this->admin->id, 'Claude Desktop');
+        });
+
+        // "Split the guides into design and business guides."
+        $this->agent(21, '14:05', function (): void {
+            $guides = $this->terms['guides'];
+            foreach ([
+                'design-guides' => ['Design guides', 'Panduan desain', 'panduan-desain', 'Colour, type, writing and the details of good design.'],
+                'business-guides' => ['Business guides', 'Panduan bisnis', 'panduan-bisnis', 'Running projects, workshops and online shops.'],
+            ] as $slug => [$en, $id, $idSlug, $description]) {
+                $saved = $this->tool(Tools\SaveTerm::class, ['taxonomy' => 'categories', 'parent_id' => $guides->id, 'translations' => [
+                    'en' => ['name' => $en, 'slug' => $slug, 'data' => ['description' => $description]],
+                    'id' => ['name' => $id, 'slug' => $idSlug],
+                ]]);
+                $this->terms[$slug] = Term::query()->findOrFail($saved['id']);
+            }
+            foreach ([
+                'colours' => ['design-guides', 'branding', 'typography'],
+                'microcopy' => ['design-guides', 'ux-design'],
+                'batik' => ['business-guides', 'ux-design', 'process'],
+                'sprint' => ['business-guides', 'process', 'ux-design'],
+            ] as $key => $terms) {
+                $this->tool(Tools\UpdateEntry::class, ['id' => $this->articles[$key]->id, 'term_ids' => array_map(fn (string $t) => $this->terms[$t]->id, $terms)]);
+            }
+        });
+
+        // "Translate the tags into Indonesian."
+        $this->agent(6, '10:35', function (): void {
+            foreach ([
+                'branding' => ['Branding', 'branding'], 'ux-design' => ['Desain UX', 'desain-ux'], 'typography' => ['Tipografi', 'tipografi'],
+                'process' => ['Proses', 'proses'], 'community' => ['Komunitas', 'komunitas'], 'studio-life' => ['Kehidupan studio', 'kehidupan-studio'],
+            ] as $key => [$name, $slug]) {
+                $this->tool(Tools\SaveTerm::class, ['id' => $this->terms[$key]->id, 'translations' => ['id' => ['name' => $name, 'slug' => $slug]]]);
+            }
+        });
+
+        // "Write meta descriptions for the Services and Contact pages."
+        $this->agent(2, '16:50', function (): void {
+            foreach ([
+                'services' => 'Brand workshops, visual identity, websites built on Sunrice CMS and ongoing support from Kopi Kita Studio in Jakarta.',
+                'contact' => 'Get in touch with Kopi Kita Studio: send us a message about your project or visit our studio in Kemang, Jakarta.',
+            ] as $key => $description) {
+                $this->tool(Tools\UpdateEntry::class, ['id' => $this->pages[$key]->id, 'seo' => ['description' => $description], 'publish' => true]);
+            }
+        });
+    }
+
+    /** The English article changes after its Indonesian translation was published. */
+    protected function outdatedTranslation(): void
+    {
+        $this->act($this->sari, 19, '11:30', function (): void {
+            $translation = $this->translation($this->articles['design-week'], 'en');
+            app(SaveDraft::class)->handle($translation, [
+                'title' => $translation->title,
+                'slug' => $translation->slug,
+                'data' => [
+                    ...(array) $translation->data,
+                    'summary' => 'Thank you for coming to our talk and portfolio clinic at Jakarta Design Week. The slides of Rina\'s talk are now online.',
+                ],
+                'seo' => $translation->seo ?? [],
+            ]);
+            $this->publish($this->articles['design-week']);
+        });
+    }
+
+    /** Two articles in the trash: an old notice and a job advert that was never published. */
+    protected function trashedEntries(): void
+    {
+        $this->act($this->sari, 62, '10:00', function (): void {
+            $this->articles['holiday'] = $this->entry('articles', 'Studio closed for the Lebaran holiday', 'studio-closed-for-lebaran', [
+                'summary' => 'We take a short break to celebrate with our families. Messages sent in the meantime are answered when we are back.',
+                'featured_image' => $this->assets['brand-pattern']->id,
+                'body' => '<p>The studio is closed for the Lebaran holiday. Selamat Hari Raya Idul Fitri, mohon maaf lahir dan batin!</p>',
+                'reading_time' => 1,
+            ], $this->sari);
+            app(SyncEntryTerms::class)->handle($this->articles['holiday'], [$this->terms['news']->id, $this->terms['studio-life']->id]);
+            $this->publish($this->articles['holiday']);
+        });
+        $this->act($this->budi, 30, '15:15', function (): void {
+            $this->articles['hiring'] = $this->entry('articles', 'We are hiring a junior designer', 'hiring-junior-designer', [
+                'summary' => 'Join a small, friendly team and learn brand design from the ground up.',
+                'body' => '<p>We are looking for a junior designer who loves type, colour and coffee.</p>',
+                'reading_time' => 1,
+            ], $this->budi);
+            app(SyncEntryTerms::class)->handle($this->articles['hiring'], [$this->terms['news']->id]);
+        });
+
+        $this->act($this->sari, 8, '09:20', fn () => app(TrashEntry::class)->handle($this->articles['holiday']));
+        // The job application form replaced it.
+        $this->act($this->sari, 5, '13:55', fn () => app(TrashEntry::class)->handle($this->articles['hiring']));
+    }
+
+    /** A form with a file upload (a CV), and applications with a PDF attached. */
+    protected function jobApplications(): void
+    {
+        $form = $this->act($this->admin, 27, '10:40', fn () => app(SaveForm::class)->handle(null, [
+            'handle' => 'job_application',
+            'title' => 'Job application',
+            'fields' => [
+                ['handle' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true],
+                ['handle' => 'email', 'type' => 'text', 'label' => 'Email', 'required' => true, 'validation' => ['email']],
+                ['handle' => 'position', 'type' => 'select', 'label' => 'Position', 'required' => true, 'config' => ['options' => [
+                    ['value' => 'junior-designer', 'label' => 'Junior designer'],
+                    ['value' => 'web-developer', 'label' => 'Web developer'],
+                    ['value' => 'internship', 'label' => 'Internship'],
+                ]]],
+                ['handle' => 'cv', 'type' => 'file', 'label' => 'CV (PDF)', 'required' => true, 'config' => ['mimes' => ['pdf'], 'max_kb' => 5120]],
+                ['handle' => 'message', 'type' => 'textarea', 'label' => 'Why Kopi Kita?'],
+            ],
+            'settings' => [
+                'success_message' => 'Thank you for applying! We read every application and reply within two weeks.',
+                'notify_emails' => 'jobs@kopikita.studio',
+            ],
+        ]));
+
+        foreach ([
+            [13, '20:05', 'Yusuf Hakim', 'yusuf.hakim@example.com', 'junior-designer', 'cv-yusuf-hakim.pdf', 'I graduated in visual communication design from ITB this year. Your work for local coffee brands is the reason I want to design for small businesses.'],
+            [3, '09:48', 'Intan Permata', 'intan.permata@example.com', 'internship', 'cv-intan-permata.pdf', 'I am in my third year at Universitas Trisakti and looking for a six-month internship in brand design.'],
+        ] as [$days, $time, $name, $email, $position, $filename, $message]) {
+            $path = tempnam(sys_get_temp_dir(), 'guide-demo-').'.pdf';
+            file_put_contents($path, $this->pdf("Curriculum vitae: {$name}"));
+            $this->act(null, $days, $time, fn () => app(SubmitForm::class)->handle(
+                $form,
+                ['name' => $name, 'email' => $email, 'position' => $position, 'cv' => new UploadedFile($path, $filename, 'application/pdf', null, true), 'message' => $message],
+                ['ip' => '198.51.100.'.random_int(10, 200), 'user_agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36', 'locale' => 'en'],
+            ));
+            @unlink($path);
+        }
+    }
+
     // ---- Content -----------------------------------------------------------
 
     /** @return array<string, array<string, mixed>> */
@@ -768,6 +925,37 @@ class GuideDemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Run something as the AI agent: signed in as the admin with the
+     * "Claude Desktop" token, as the MCP server does (AuthenticateToken).
+     */
+    protected function agent(int $daysAgo, string $time, Closure $callback): void
+    {
+        $this->act($this->admin, $daysAgo, $time, function () use ($callback): void {
+            app(ActivityLogger::class)->actingVia('ai', $this->token->name);
+            $this->token->forceFill(['last_used_at' => Carbon::now()])->saveQuietly();
+            $callback();
+        });
+    }
+
+    /**
+     * Call one of the MCP server's tools; returns its JSON answer.
+     *
+     * @param  class-string<Tools\SunriceTool>  $tool
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    protected function tool(string $tool, array $arguments): array
+    {
+        $response = app($tool)->handle(new McpRequest($arguments));
+        $text = (string) $response->content();
+        if ($response->isError()) {
+            throw new RuntimeException(class_basename($tool).': '.$text);
+        }
+
+        return (array) json_decode($text, true);
+    }
+
     protected function guard(): string
     {
         return (string) config('sunrice.auth.guard', 'web');
@@ -867,6 +1055,34 @@ class GuideDemoSeeder extends Seeder
         }
 
         return $this->assets[$key] = $asset;
+    }
+
+    /** A one-page PDF with a line of text (a stand-in for an uploaded CV). */
+    protected function pdf(string $text): string
+    {
+        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
+        $stream = "BT /F1 18 Tf 72 760 Td ({$text}) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1)." 0 obj\n{$object}\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf.'trailer'."\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
     }
 
     /**

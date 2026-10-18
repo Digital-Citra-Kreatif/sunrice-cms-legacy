@@ -63,6 +63,8 @@ To take the entry off the site in every language, use **Unpublish** (see [Entrie
 
 When the main language is published again after a translation was finished, the translation shows an **Outdated translation** badge. The main text may have changed, so compare the two and update the translation. Publishing the translation again clears the badge.
 
+![The Indonesian tab of an article with the Outdated translation badge next to Published](images/translations-outdated.webp)
+
 ## Translated slugs and web addresses
 
 Each language has its own slug, so an English page can live at `/en/about-us` while the main page is at `/about`. Parent pages use each language's own slugs for the whole address. When you change a published slug and publish again, the old address automatically redirects to the new one.

@@ -76,9 +76,16 @@ The **⋯** (**More actions**) button at the top holds:
 
 ## Trash, restore and delete
 
-Trashed entries can't be opened. To get one back, open the list, set the **Trash** filter to **Trashed**, tick the entry and choose **Restore**. To remove it for good, choose **Delete forever** instead.
+Trashed entries can't be opened. To get one back, or to remove it for good:
 
-![The Trash filter opened, with the Trashed option](images/entries-trash-filter.webp)
+1. Open the list and set the **Trash** filter to **Trashed**.
+
+   ![The Trash filter opened, with the Trashed option](images/entries-trash-filter.webp)
+
+2. Tick the entry.
+3. Choose **Restore** to get it back, or **Delete forever** to remove it for good.
+
+![Two trashed articles, one of them ticked, with the Restore and Delete forever buttons marked](images/entries-trash.webp)
 
 > [!WARNING]
 > **Delete forever** cannot be undone. Children of a deleted page move to the top level.

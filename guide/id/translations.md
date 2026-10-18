@@ -63,6 +63,8 @@ Untuk menurunkan entri dari situs di semua bahasa, gunakan **Unpublish** (lihat 
 
 Jika bahasa utama diterbitkan ulang setelah sebuah terjemahan selesai, terjemahan tersebut menampilkan lencana **Outdated translation**. Teks utama mungkin telah berubah, jadi bandingkan keduanya dan perbarui terjemahannya. Menerbitkan ulang terjemahan akan menghilangkan lencana ini.
 
+![Tab ID sebuah artikel dengan lencana Outdated translation di samping Published](images/translations-outdated.webp)
+
 ## Slug dan alamat web terjemahan
 
 Setiap bahasa memiliki slugnya sendiri, sehingga halaman bahasa Inggris dapat beralamat `/en/about-us` sementara halaman utamanya di `/tentang`. Halaman induk memakai slug masing-masing bahasa untuk seluruh alamatnya. Jika Anda mengubah slug yang sudah terbit lalu menerbitkannya lagi, alamat lama otomatis dialihkan ke alamat baru.

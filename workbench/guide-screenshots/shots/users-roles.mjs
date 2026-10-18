@@ -49,19 +49,19 @@ export default [
         clip: ['main h1', card('Roles')],
     },
     {
-        // "Deleting a user": the dialog for Budi, who wrote entries (not deleted).
-        // Opened from his edit page: the bin in the list row currently opens the
-        // edit page instead (it sits inside the row's link).
+        // "Deleting a user": the bin on Budi's row in the list (step 1) and the
+        // dialog it opens (Budi wrote entries; nothing is deleted).
         name: 'users-roles-delete-user',
-        url: '/cms/users/3/edit',
+        url: '/cms/users',
         before: async (page, h) => {
             await h.click('main button[aria-label="Delete budi@kopikita.studio"]');
         },
         mark: [
+            { selector: 'main button[aria-label="Delete budi@kopikita.studio"]', label: '1' },
             { selector: '[data-slot="dialog-content"] label:has-text("Move it to another user")', label: '2' },
             { selector: '[data-slot="dialog-content"] button:has-text("Delete user")', label: '3' },
         ],
-        clip: '[data-slot="dialog-content"]',
+        clip: ['[data-slot="dialog-content"]', 'main button[aria-label="Delete budi@kopikita.studio"]'],
     },
     {
         // "Roles": the list, New role (step 1) and Delete.

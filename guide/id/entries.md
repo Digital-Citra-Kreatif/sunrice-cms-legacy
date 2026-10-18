@@ -76,9 +76,16 @@ Tombol **⋯** (**More actions**) di bagian atas berisi:
 
 ## Tempat sampah, memulihkan, dan menghapus
 
-Entri di tempat sampah tidak dapat dibuka. Untuk mengembalikannya, buka daftar, atur filter **Trash** ke **Trashed**, centang entrinya, lalu pilih **Restore**. Untuk menghapusnya selamanya, pilih **Delete forever**.
+Entri di tempat sampah tidak dapat dibuka. Untuk mengembalikannya, atau menghapusnya selamanya:
 
-![Filter Trash yang terbuka, dengan pilihan Trashed](images/entries-trash-filter.webp)
+1. Buka daftar dan atur filter **Trash** ke **Trashed**.
+
+   ![Filter Trash yang terbuka, dengan pilihan Trashed](images/entries-trash-filter.webp)
+
+2. Centang entrinya.
+3. Pilih **Restore** untuk mengembalikannya, atau **Delete forever** untuk menghapusnya selamanya.
+
+![Dua artikel di tempat sampah, salah satunya dicentang, dengan tombol Restore dan Delete forever ditandai](images/entries-trash.webp)
 
 > [!WARNING]
 > **Delete forever** tidak dapat dibatalkan. Halaman anak dari halaman yang dihapus akan pindah ke tingkat teratas.

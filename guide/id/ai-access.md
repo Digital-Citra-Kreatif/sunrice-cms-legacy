@@ -23,6 +23,8 @@ Setiap perubahan oleh agen melewati pemeriksaan yang sama seperti bekerja di adm
 4. Jendela **Your new token** menampilkan token tersebut. Klik **Copy** dan simpan di tempat aman untuk langkah berikutnya.
 5. Klik **I've copied it**.
 
+![Jendela Your new token dengan tokennya, tombol Copy, dan tombol I've copied it ditandai](images/ai-access-new-token.webp)
+
 > [!WARNING]
 > Token hanya ditampilkan sekali. Jika hilang, cabut token itu dan buat yang baru. Perlakukan token seperti kata sandi: siapa pun yang memilikinya dapat bekerja di situs Anda sebagai Anda.
 
@@ -90,6 +92,9 @@ Dalam batas izin Anda, agen dapat bekerja dengan:
 Daftar **Your tokens** menampilkan **Name** setiap token, kapan terakhir dipakai (**Last used**), dan kapan dibuat (**Created**). Anda hanya melihat token milik Anda sendiri.
 
 1. Klik ikon tempat sampah pada baris token.
+
+   ![Daftar Your tokens dengan kolom Name, Last used, dan Created serta ikon tempat sampah pada baris sebuah token ditandai](images/ai-access-revoke.webp)
+
 2. Konfirmasi. Agen yang memakai token tersebut tidak dapat terhubung lagi.
 
 ## Tips keamanan
