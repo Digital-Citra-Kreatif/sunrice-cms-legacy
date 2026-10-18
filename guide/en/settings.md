@@ -56,7 +56,7 @@ For translating content itself, see [Translations](translations.md).
 
 Branding changes how the **admin** looks, not your public website.
 
-- **Panel name** and **Tagline**: shown in the sidebar, on the login page and in browser tabs. Changing the name also hides the "Powered by Sunrice CMS" note.
+- **Panel name** and **Tagline**: shown in the sidebar, on the login page and in browser tabs.
 - **Logo**: click **Choose logo** to pick an image from your media library. A square SVG or PNG works best; it is also used as the browser tab icon.
 - **Font**: the typeface used in the admin.
 - **Accent color**: the colour of primary buttons, the active menu item and focus outlines. Use the colour picker or type a code such as `#1e66f5`; once a colour is set, **Reset** returns to the neutral default.
@@ -67,6 +67,23 @@ After saving, the page reloads so the new look takes effect.
 
 > [!TIP]
 > Each person can switch the admin between **Light**, **Dark** and **System** in their user menu at the bottom of the sidebar.
+
+## Login page
+
+The **Login page** card, below **Branding**, changes what people see before they log in. Leave a text empty to keep the built-in wording; the empty boxes show it in grey.
+
+1. Pick a **Layout**: **Side panel next to the form**, or **Form only, centered**.
+2. Change the **Form title** and **Form text** above the email and password boxes. The title starts as "Log in to" and your panel name.
+3. With the side panel, change its **Small heading**, **Headline**, **Text** and **Note at the bottom**. Each new line in the headline starts a lighter line.
+4. Click **Choose image** to show a photo or illustration from your media library in the side panel instead of the built-in artwork.
+5. Click **Save settings**, then open the login page in a private window to check it.
+
+![The Login page card with its layout, texts and image](images/settings-login-page.webp)
+
+The forgot-password and login-code screens use the same side panel.
+
+> [!TECHNICAL]
+> A developer can replace the whole login screen with their own Blade template: `php artisan vendor:publish --tag=sunrice-login` copies a starter to `resources/views/vendor/sunrice/auth/login.blade.php`, which is used for as long as the file exists. See [Your own login screen](docs:extending.md#your-own-login-screen).
 
 ## Code snippets
 

@@ -56,7 +56,7 @@ Untuk menerjemahkan konten, lihat [Terjemahan](translations.md).
 
 Kartu **Branding** mengubah tampilan **admin**, bukan situs publik Anda.
 
-- **Panel name** dan **Tagline**: ditampilkan di sidebar, di halaman login, dan di tab browser. Mengganti nama juga menyembunyikan catatan "Powered by Sunrice CMS".
+- **Panel name** dan **Tagline**: ditampilkan di sidebar, di halaman login, dan di tab browser.
 - **Logo**: klik **Choose logo** untuk memilih gambar dari pustaka media. Gambar persegi berformat SVG atau PNG paling cocok; gambar ini juga dipakai sebagai ikon tab browser.
 - **Font**: jenis huruf yang dipakai di admin.
 - **Accent color**: warna tombol utama, item menu yang aktif, dan garis fokus. Gunakan pemilih warna atau ketik kode seperti `#1e66f5`; setelah warna diisi, **Reset** mengembalikan ke warna netral bawaan.
@@ -67,6 +67,23 @@ Setelah disimpan, halaman dimuat ulang agar tampilan baru berlaku.
 
 > [!TIP]
 > Setiap orang dapat mengganti tampilan admin menjadi **Light**, **Dark**, atau **System** melalui menu pengguna di bagian bawah sidebar.
+
+## Halaman login
+
+Kartu **Login page**, di bawah **Branding**, mengubah apa yang dilihat orang sebelum login. Biarkan sebuah teks kosong untuk tetap memakai kata-kata bawaan; kotak yang kosong menampilkannya dalam warna abu-abu.
+
+1. Pilih **Layout**: **Side panel next to the form** (panel samping di sebelah formulir) atau **Form only, centered** (hanya formulir, di tengah).
+2. Ubah **Form title** dan **Form text** di atas kotak email dan kata sandi. Judul bawaannya adalah "Log in to" diikuti nama panel Anda.
+3. Jika memakai panel samping, ubah **Small heading**, **Headline**, **Text**, dan **Note at the bottom**. Setiap baris baru pada headline menjadi baris yang lebih pudar.
+4. Klik **Choose image** untuk menampilkan foto atau ilustrasi dari pustaka media di panel samping, menggantikan gambar bawaan.
+5. Klik **Save settings**, lalu buka halaman login di jendela pribadi (private window) untuk memeriksanya.
+
+![Kartu Login page dengan layout, teks, dan gambarnya](images/settings-login-page.webp)
+
+Layar lupa kata sandi dan layar kode login memakai panel samping yang sama.
+
+> [!TECHNICAL]
+> Developer dapat mengganti seluruh layar login dengan template Blade sendiri: `php artisan vendor:publish --tag=sunrice-login` menyalin template awal ke `resources/views/vendor/sunrice/auth/login.blade.php`, yang dipakai selama file itu ada. Lihat [Your own login screen](docs:extending.md#your-own-login-screen).
 
 ## Cuplikan kode
 

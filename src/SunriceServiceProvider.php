@@ -287,6 +287,12 @@ class SunriceServiceProvider extends PackageServiceProvider
             __DIR__.'/../stubs/theme' => public_path('sunrice-theme'),
             __DIR__.'/../stubs/errors' => resource_path('views/errors'),
         ], 'sunrice-templates');
+
+        // Own login screen: `php artisan vendor:publish --tag=sunrice-login`
+        // copies a starter Blade template, used instead of the built-in one.
+        $this->publishes([
+            __DIR__.'/../stubs/auth/login.blade.php' => resource_path('views/vendor/sunrice/auth/login.blade.php'),
+        ], 'sunrice-login');
     }
 
     /**

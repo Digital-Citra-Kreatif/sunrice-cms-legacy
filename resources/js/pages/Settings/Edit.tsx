@@ -25,9 +25,20 @@ interface Settings {
     timezone: string;
     locales: { main: string; available: string[]; names: Record<string, string> };
     code: { head: string | null; body_start: string | null; body_end: string | null };
-    branding?: { name: string | null; tagline: string | null; logo: number | null; font: string | null; color: string | null };
+    branding?: { name: string | null; tagline: string | null; logo: number | null; font: string | null; color: string | null; login?: Partial<Record<keyof LoginSettings, string | number | null>> };
     security?: { two_factor: boolean };
     comments?: Partial<CommentSettings>;
+}
+
+interface LoginSettings {
+    layout: 'split' | 'centered';
+    eyebrow: string;
+    headline: string;
+    text: string;
+    footer: string;
+    image: number | null;
+    title: string;
+    intro: string;
 }
 
 interface CommentSettings {
@@ -59,13 +70,14 @@ interface Props {
     timezones: string[];
     mainLocked: boolean;
     brandLogo?: { id: number; url: string; filename: string } | null;
+    loginImage?: { id: number; url: string; filename: string } | null;
     fonts?: { value: string; label: string }[];
     mail?: MailInfo;
     roles?: string[];
     captchaConfigured?: boolean;
 }
 
-export default function SettingsEdit({ settings, homepage, timezones, mainLocked, brandLogo = null, fonts = [], mail, roles = [], captchaConfigured = false }: Props) {
+export default function SettingsEdit({ settings, homepage, timezones, mainLocked, brandLogo = null, loginImage = null, fonts = [], mail, roles = [], captchaConfigured = false }: Props) {
     const { adminPath } = usePage<SharedProps>().props;
     const [home, setHome] = React.useState<PickedEntry[]>(homepage ? [homepage] : []);
     const [logo, setLogo] = React.useState(brandLogo);
@@ -87,6 +99,16 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
             logo: settings.branding?.logo ?? null as number | null,
             font: settings.branding?.font ?? 'instrument-sans',
             color: settings.branding?.color ?? '',
+            login: {
+                layout: settings.branding?.login?.layout === 'centered' ? 'centered' : 'split',
+                eyebrow: String(settings.branding?.login?.eyebrow ?? ''),
+                headline: String(settings.branding?.login?.headline ?? ''),
+                text: String(settings.branding?.login?.text ?? ''),
+                footer: String(settings.branding?.login?.footer ?? ''),
+                image: typeof settings.branding?.login?.image === 'number' ? settings.branding.login.image : null,
+                title: String(settings.branding?.login?.title ?? ''),
+                intro: String(settings.branding?.login?.intro ?? ''),
+            } as LoginSettings,
         },
         code: {
             head: settings.code.head ?? '',
@@ -262,7 +284,7 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
                         <InputError message={errors['branding.tagline']} />
                     </div>
                 </div>
-                <p className="-mt-2 text-xs text-muted-foreground">Shown in the sidebar, on the login page and in browser tabs. Renaming it also hides "Powered by Sunrice CMS".</p>
+                <p className="-mt-2 text-xs text-muted-foreground">Shown in the sidebar, on the login page and in browser tabs.</p>
 
                 <div className="grid gap-2">
                     <Label>Logo</Label>
@@ -344,6 +366,14 @@ export default function SettingsEdit({ settings, homepage, timezones, mainLocked
                     </div>
                 )}
             </CollapsibleCard>
+
+            <LoginPageCard
+                value={form.data.branding.login}
+                onChange={(next) => form.setData('branding', { ...form.data.branding, login: { ...form.data.branding.login, ...next } })}
+                image={loginImage}
+                panelName={form.data.branding.name || 'Sunrice'}
+                errors={errors}
+            />
 
             <CollapsibleCard title="Code snippets" description={<>
                         Analytics, tag managers, verification tags… Added to every page through{' '}
@@ -509,6 +539,105 @@ function readableOn(hex: string): string {
 const NUMBER = (value: string): number | '' => (value === '' ? '' : Number(value));
 
 /** Settings → Comments: moderation, spam protection and notifications. */
+/** Settings → Login page: the login screen's layout, wording and side image. Empty texts show the built-in wording. */
+function LoginPageCard({ value, onChange, image: initialImage, panelName, errors }: {
+    value: LoginSettings;
+    onChange: (next: Partial<LoginSettings>) => void;
+    image: { id: number; url: string; filename: string } | null;
+    panelName: string;
+    errors: Partial<Record<string, string>>;
+}) {
+    const [image, setImage] = React.useState(initialImage);
+    const hasErrors = Object.keys(errors).some((key) => key.startsWith('branding.login.'));
+    const text = (key: 'eyebrow' | 'footer' | 'title', label: string, placeholder: string, max: number) => (
+        <div className="grid gap-2">
+            <Label htmlFor={`login-${key}`}>{label}</Label>
+            <Input id={`login-${key}`} maxLength={max} placeholder={placeholder} value={value[key]} onChange={(e) => onChange({ [key]: e.target.value })} />
+            <InputError message={errors[`branding.login.${key}`]} />
+        </div>
+    );
+    const area = (key: 'headline' | 'text' | 'intro', label: string, placeholder: string, max: number, help?: string) => (
+        <div className="grid gap-2">
+            <Label htmlFor={`login-${key}`}>{label}</Label>
+            <Textarea id={`login-${key}`} rows={2} maxLength={max} placeholder={placeholder} value={value[key]} onChange={(e) => onChange({ [key]: e.target.value })} />
+            {help && <p className="text-xs text-muted-foreground">{help}</p>}
+            <InputError message={errors[`branding.login.${key}`]} />
+        </div>
+    );
+
+    return (
+        <CollapsibleCard
+            title="Login page"
+            description="What people see before they log in. Leave a text empty to keep the built-in wording."
+            storageKey="settings:login-page"
+            hasErrors={hasErrors}
+            contentClassName="flex flex-col gap-4"
+        >
+            <div className="grid gap-2">
+                <Label htmlFor="login-layout">Layout</Label>
+                <Select value={value.layout} onValueChange={(v) => onChange({ layout: v as LoginSettings['layout'] })}>
+                    <SelectTrigger id="login-layout" className="w-full sm:w-96"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="split">Side panel next to the form</SelectItem>
+                        <SelectItem value="centered">Form only, centered</SelectItem>
+                    </SelectContent>
+                </Select>
+                <InputError message={errors['branding.login.layout']} />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 items-start">
+                {text('title', 'Form title', `Log in to ${panelName}`, 80)}
+                {area('intro', 'Form text', 'Enter your email and password below to log in.', 200)}
+            </div>
+
+            {value.layout === 'split' && (
+                <>
+                    <p className="text-sm font-medium">Side panel</p>
+                    <div className="grid gap-4 sm:grid-cols-2 items-start">
+                        {text('eyebrow', 'Small heading', 'A little space to create', 60)}
+                        {area('headline', 'Headline', 'Good content.\nBeautifully managed.', 120, 'Each new line starts a lighter line.')}
+                        {area('text', 'Text', 'One calm workspace for your content, your team, and everything you’re ready to share.', 300)}
+                        {text('footer', 'Note at the bottom', 'Your content, in good hands.', 120)}
+                    </div>
+                    <div className="grid gap-2">
+                        <Label>Image</Label>
+                        <div className="flex flex-wrap items-center gap-3">
+                            {image ? (
+                                <div className="flex items-center gap-2 rounded-md border p-2 text-sm">
+                                    <img src={image.url} alt="" className="size-10 rounded object-cover" />
+                                    <span className="max-w-48 truncate">{image.filename}</span>
+                                    <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Remove image"
+                                        onClick={() => { setImage(null); onChange({ image: null }); }}>
+                                        <X className="size-4" />
+                                    </button>
+                                </div>
+                            ) : (
+                                <span className="flex items-center gap-2 text-sm text-muted-foreground"><ImageIcon className="size-4" /> Built-in artwork</span>
+                            )}
+                            <AssetPicker
+                                imageOnly
+                                trigger={<Button type="button" variant="outline" size="sm">Choose image</Button>}
+                                onSelect={(assets: PickedAsset[]) => {
+                                    const a = assets[0];
+                                    if (!a) return;
+                                    setImage({ id: a.id, url: a.url, filename: a.filename });
+                                    onChange({ image: a.id });
+                                }}
+                            />
+                        </div>
+                        <InputError message={errors['branding.login.image']} />
+                        <p className="text-xs text-muted-foreground">Shown in the side panel instead of the built-in artwork. A landscape photo or illustration works best.</p>
+                    </div>
+                </>
+            )}
+
+            <p className="text-xs text-muted-foreground">
+                Developers can replace the whole login screen with their own Blade template: <code>php artisan vendor:publish --tag=sunrice-login</code>.
+            </p>
+        </CollapsibleCard>
+    );
+}
+
 function CommentsCard({ value, onChange, roles, captchaConfigured, errors }: {
     value: CommentSettings;
     onChange: (next: Partial<CommentSettings>) => void;

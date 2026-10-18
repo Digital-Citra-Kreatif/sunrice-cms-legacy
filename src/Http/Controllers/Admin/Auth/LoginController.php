@@ -5,21 +5,40 @@ declare(strict_types=1);
 namespace Sunrice\Http\Controllers\Admin\Auth;
 
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Auth\LoginThrottle;
 use Sunrice\Auth\TwoFactorLogin;
+use Sunrice\Support\Branding;
 use Throwable;
 
 class LoginController extends Controller
 {
-    public function create(): Response
+    /**
+     * The login screen: the app's own Blade template when it has one
+     * (`vendor:publish --tag=sunrice-login` copies a starter to
+     * resources/views/vendor/sunrice/auth/login.blade.php), else the
+     * built-in screen.
+     */
+    public function create(Request $request): Response|View
     {
+        if (ViewFactory::exists('sunrice::auth.login')) {
+            return ViewFactory::make('sunrice::auth.login', [
+                'branding' => Branding::shared(),
+                'action' => route('sunrice.admin.login.store'),
+                'forgotPasswordUrl' => route('sunrice.admin.password.request'),
+                'status' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ]);
+        }
+
         return Inertia::render('Auth/Login');
     }
 
