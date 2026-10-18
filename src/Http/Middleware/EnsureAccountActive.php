@@ -25,9 +25,7 @@ class EnsureAccountActive
 
         if ($user !== null && ! $this->accounts->sessionAllowed($request, $user)) {
             $locked = $this->accounts->isLocked($user);
-            if (method_exists($guard, 'logout')) {
-                $guard->logout();
-            }
+            $guard->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
