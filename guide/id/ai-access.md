@@ -85,7 +85,7 @@ Dalam batas izin Anda, agen dapat bekerja dengan:
 > Log galat dapat berisi data pribadi pengunjung, seperti alamat email. Kata sandi dan kunci disamarkan, tetapi berikan **Let AI agents read the error log** hanya kepada orang yang boleh melihat data tersebut. Secara bawaan, hanya Administrator yang memilikinya.
 
 > [!TECHNICAL]
-> Perintah yang diizinkan tercantum di `sunrice.mcp.commands` dalam `config/sunrice.php`. `SUNRICE_MCP_TEMPLATES=false` mematikan penulisan template dan `SUNRICE_MCP_ERROR_LOG=false` mematikan pembacaan log galat. Setiap token dibatasi 300 permintaan per menit. Lihat [Configuration](docs:ai-agents.md#configuration) dan [Safety](docs:ai-agents.md#safety).
+> Perintah yang diizinkan tercantum di `sunrice.mcp.commands` dalam `config/sunrice.php`. Penulisan template mati sampai `SUNRICE_MCP_TEMPLATES=true` menyalakannya (khusus super admin) dan `SUNRICE_MCP_ERROR_LOG=false` mematikan pembacaan log galat. Setiap token dibatasi 300 permintaan per menit. Lihat [Configuration](docs:ai-agents.md#configuration) dan [Safety](docs:ai-agents.md#safety).
 
 ## Mencabut token
 

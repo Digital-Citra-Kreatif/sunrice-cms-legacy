@@ -38,7 +38,7 @@ class ReplaceAsset
             $path = substr($path, 0, -strlen(pathinfo($path, PATHINFO_EXTENSION))).$extension;
         }
 
-        Storage::disk($asset->disk)->put($path, $file->getContent());
+        Storage::disk($asset->disk)->putFileAs(dirname($path), $file, basename($path));
 
         // A backup from sunrice:optimize-images belongs to the replaced file.
         [$backupDisk, $backupPath] = OptimizeImage::backupLocation($asset);

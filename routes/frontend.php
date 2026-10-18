@@ -54,10 +54,11 @@ Route::middleware(SetFrontendLocale::class)->group(function (): void {
     // Site search: /search and /{locale}/search.
     if (config('sunrice.search.enabled', true)) {
         $searchPath = trim((string) config('sunrice.search.path', 'search'), '/');
-        Route::get('/'.$searchPath, SearchController::class)->name('sunrice.frontend.search');
+        Route::get('/'.$searchPath, SearchController::class)->middleware('throttle:sunrice-search')->name('sunrice.frontend.search');
         if ($locales !== '') {
             Route::get('/{locale}/'.$searchPath, SearchController::class)
                 ->where('locale', '^(?:'.$locales.')$')
+                ->middleware('throttle:sunrice-search')
                 ->name('sunrice.frontend.search.locale');
         }
     }

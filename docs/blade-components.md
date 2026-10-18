@@ -184,8 +184,9 @@ the component helps build search boxes and custom result lists:
 ```
 
 The search covers published entries that have pages of their own: their
-title and field text, in the visitor's language (Ready translations) or
-the main one. `action` is the search page in the page's language, `query`
+title and field text (values only: field handles and HTML tags don't match),
+in the visitor's language (Ready translations) or the main one. What's typed
+is matched literally (`%` and `_` aren't wildcards). `action` is the search page in the page's language, `query`
 what was searched, `name` the URL name (`q`). Settings:
 `sunrice.search` in [Configuration](configuration.md).
 

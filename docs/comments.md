@@ -92,14 +92,14 @@ approved; approving it again later doesn't send another.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| New comments | Hold a commenter's first comment | `all`: every comment waits for approval. `first_time`: a commenter's comments wait until one of theirs (same email or user) is approved. `none`: comments appear at once. Comments by people who can moderate are always published. |
+| New comments | Hold a commenter's first comment | `all`: every comment waits for approval. `first_time`: a commenter's comments wait until one of theirs is approved (signed-in users by their account; guests by email, counting only earlier guest comments, so the email of an account needs that account signed in). `none`: comments appear at once. Comments by people who can moderate are always published. |
 | Only signed-in users can comment | off | Guests see the thread but not the form. |
 | Ask for a captcha | off | Uses the captcha keys set up for [forms](forms.md#captcha). |
 | Rate limit | 3 comments a minute | Per visitor (IP). |
 | Close comments after | never | Days after the entry's publish date. |
 | Reply levels shown | 3 | Replies deeper than this line up at the last level, so threads stay readable on phones. |
 | Email moderators about new comments | on | To the ticked roles (none ticked: everyone who can moderate comments) and any extra addresses. |
-| Let commenters get an email when someone replies | on | Adds a "Notify me of replies" box to the form; each email has a link to stop them. |
+| Let commenters get an email when someone replies | on | Adds a "Notify me of replies" box to the form; each email has a link to stop them. With moderation set to `none`, only signed-in users get them (a guest could type anyone's address). |
 
 The same keys live under `sunrice.comments` in `config/sunrice.php` as
 defaults for new sites; the admin settings override them. Spam is deleted

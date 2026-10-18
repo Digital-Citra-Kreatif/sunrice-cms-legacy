@@ -24,7 +24,8 @@ class CommentNotifier
             return;
         }
 
-        $emails = array_diff($this->moderatorEmails(), array_filter([$comment->author_email]));
+        // A moderator commenting signed in isn't told; a guest typing their address doesn't silence them.
+        $emails = array_diff($this->moderatorEmails(), array_filter([$comment->user_id !== null ? $comment->author_email : null]));
         if ($emails !== []) {
             Mail::to(array_values($emails))->queue(new NewCommentNotification($comment));
         }

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Site search** matches field values only: field handles and HTML tags no
+  longer match every entry, typed `%` and `_` are literal, and non-Latin
+  text is found. A new `search_text` column on entry translations holds the
+  plain text (filled on save; the migration fills existing entries). The
+  search page is rate limited (`sunrice.search.rate_limit`, 30 a minute per
+  IP).
+- **Comments**: a guest's typed email only counts earlier guest comments
+  for first-time moderation, never an account's email; a guest using a
+  moderator's address no longer silences that moderator's notification;
+  with moderation off, only signed-in users can ask for reply emails.
+- **MCP template writing is off by default** (`SUNRICE_MCP_TEMPLATES=true`
+  turns it on). Apps that published `config/sunrice.php` keep their value:
+  set it to `env('SUNRICE_MCP_TEMPLATES', false)` there too.
+- Dotted field paths in queries (`address.city`) are nested keys on every
+  database; MySQL casts and uncast comparisons read them as one key.
+- The editor's edit lock keeps trying when its first request fails, instead
+  of leaving the page unlocked.
+- Asset uploads and replacements are streamed to the disk instead of read
+  into memory.
 - **Dashboard cards**: packages add cards to the dashboard with
   `Sunrice::addDashboardCard($name, $props, $can, $position)` and
   `window.Sunrice.registerDashboardCard($name, Component)`. Only cards the

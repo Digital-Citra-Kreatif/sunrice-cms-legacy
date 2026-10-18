@@ -38,7 +38,8 @@ class UploadAsset
         $stored = Str::random(8).'-'.($filename !== '' ? $filename : 'file').'.'.$extension;
         $path = $directory.'/'.date('Y/m').'/'.$stored;
 
-        Storage::disk($disk)->put($path, $file->getContent());
+        // Streamed from the temporary upload, not read into memory.
+        Storage::disk($disk)->putFileAs(dirname($path), $file, basename($path));
 
         [$width, $height] = $this->dimensions($file);
 

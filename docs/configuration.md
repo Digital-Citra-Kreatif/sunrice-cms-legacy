@@ -39,6 +39,7 @@ The main language can only be changed before any content exists.
 | `sunrice.seo.noindex` | `env('SUNRICE_NOINDEX', false)` | Add `noindex, follow` to every page (e.g. staging). |
 | `sunrice.search.enabled` / `path` | `true` (`SUNRICE_SEARCH`) / `search` | The site search page at `/search` and `/{locale}/search`. It wins over a page with the same slug. |
 | `sunrice.search.collections` / `per_page` | `null` (all with entry pages) / `10` | What the search page covers, and results per page. |
+| `sunrice.search.rate_limit` | `['attempts' => 30, 'per_minutes' => 1]` | Searches per IP on the search page; more answer 429. |
 | `sunrice.seo.twitter_site` | `env('SUNRICE_TWITTER_SITE')` | X/Twitter handle for `twitter:site`. |
 | `sunrice.seo.title_suffix` / `title_separator` | `false` / `\|` | Add the site name to every `<title>` ("About us \| Acme"), set in Settings → General. `og:title` and `twitter:title` keep the bare title, and a title already ending with the site name is left alone. |
 | `sunrice.seo.description` | `null` | Default meta description. |

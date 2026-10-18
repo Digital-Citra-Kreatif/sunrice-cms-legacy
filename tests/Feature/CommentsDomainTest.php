@@ -9,6 +9,7 @@ use Sunrice\Database\Seeders\RolesSeeder;
 use Sunrice\Models\Comment;
 use Sunrice\Permissions\PermissionRegistry;
 use Sunrice\Permissions\SyncPermissions;
+use Workbench\App\Models\User;
 
 use function Pest\Laravel\artisan;
 use function Pest\Laravel\get;
@@ -78,6 +79,12 @@ it('decides whether a new comment waits for approval', function () {
         ->and(Comment::initialStatus(null, 7))->toBe(Comment::APPROVED)
         ->and(Comment::initialStatus(null))->toBe(Comment::PENDING)
         ->and(Comment::initialStatus('new@example.com', moderator: true))->toBe(Comment::APPROVED);
+
+    // A user's approved comment trusts the user, not their address typed by a guest.
+    $member = User::query()->create(['name' => 'Member', 'email' => 'member@example.com', 'password' => 'x']);
+    Comment::factory()->create(['entry_id' => $this->entry->id, 'user_id' => $member->id, 'author_email' => 'member@example.com']);
+    expect(Comment::initialStatus('member@example.com'))->toBe(Comment::PENDING)
+        ->and(Comment::initialStatus('member@example.com', $member->id))->toBe(Comment::APPROVED);
 
     config(['sunrice.comments.moderation' => 'all']);
     expect(Comment::initialStatus('known@example.com'))->toBe(Comment::PENDING);

@@ -34,7 +34,7 @@ class AiAccessController extends Controller
             'enabled' => (bool) config('sunrice.mcp.enabled', true),
             // Shown once, right after creating.
             'newToken' => $request->session()->get('sunrice_new_token'),
-            'canWriteTemplates' => (bool) config('sunrice.mcp.templates', true),
+            'canWriteTemplates' => (bool) config('sunrice.mcp.templates', false),
         ]);
     }
 

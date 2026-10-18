@@ -13,8 +13,8 @@ use Sunrice\Support\Locales;
 
 /**
  * Site-wide text search over published entries that have pages of their
- * own: their title and field text in the visitor's language (or the main
- * language, which untranslated pages show). Used by the search page and
+ * own: their title and field text (EntryTranslation::searchText) in the
+ * visitor's language (or the main language, which untranslated pages show). Used by the search page and
  * <x-sunrice::search>.
  */
 class SiteSearch
@@ -34,13 +34,15 @@ class SiteSearch
         if ($query === '' || $collectionIds === []) {
             $builder->whereRaw('1 = 0');
         } else {
-            $like = '%'.$query.'%';
-            $data = $this->dataAsText($builder);
+            // Typed % and _ are literal characters, not wildcards.
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query).'%';
+            $operator = $this->likeOperator($builder);
             $builder->whereHas('translations', fn (Builder $t) => $t
                 // The main language, or this language once it's Ready (what visitors see).
                 ->where(fn (Builder $q) => $q->where('locale', Locales::main())
                     ->orWhere(fn (Builder $q) => $q->where('locale', $locale)->where('is_ready', true)))
-                ->where(fn (Builder $q) => $q->whereLike('title', $like)->orWhereRaw($data.' '.$this->likeOperator($builder).' ?', [$like])));
+                ->where(fn (Builder $q) => $q->whereRaw("title {$operator} ? ESCAPE '!'", [$like])
+                    ->orWhereRaw("search_text {$operator} ? ESCAPE '!'", [$like])));
         }
 
         $results = $builder->with(['translations', 'collection'])
@@ -80,16 +82,6 @@ class SiteSearch
             ->map(fn (Collection $c) => (int) $c->id)
             ->values()
             ->all();
-    }
-
-    /** @param Builder<Entry> $builder */
-    protected function dataAsText(Builder $builder): string
-    {
-        return match ($builder->getModel()->getConnection()->getDriverName()) {
-            'pgsql' => '"data"::text',
-            'mysql', 'mariadb' => 'CAST(`data` AS CHAR)',
-            default => '"data"',
-        };
     }
 
     /** @param Builder<Entry> $builder */

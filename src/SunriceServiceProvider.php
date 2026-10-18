@@ -225,6 +225,13 @@ class SunriceServiceProvider extends PackageServiceProvider
             return Limit::perMinutes(max(1, (int) ($conf['per_minutes'] ?? 1)), max(1, (int) ($conf['attempts'] ?? 3)))->by('comments|'.$request->ip());
         });
 
+        // The search page: per IP, as each search scans the entries' text.
+        RateLimiter::for('sunrice-search', function (Request $request) {
+            $conf = (array) config('sunrice.search.rate_limit', ['attempts' => 30, 'per_minutes' => 1]);
+
+            return Limit::perMinutes(max(1, (int) ($conf['per_minutes'] ?? 1)), max(1, (int) ($conf['attempts'] ?? 30)))->by('search|'.$request->ip());
+        });
+
         // The forgot / reset password forms: per IP, so they can't be used to
         // flood inboxes or guess reset tokens.
         RateLimiter::for('sunrice-password', fn (Request $request) => Limit::perMinute(

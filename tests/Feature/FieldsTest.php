@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\Storage;
 use Sunrice\Fields\Block;
 use Sunrice\Fields\BlueprintSchema;
@@ -225,6 +227,29 @@ it('queries JSON fields with casts', function () {
     $q3 = EntryTranslation::query()->where('collection_id', $collection->id);
     JsonField::where($q3, 'data', 'tags', 'contains', 'b');
     expect($q3->pluck('title')->all())->toBe(['Multi']);
+});
+
+it('reads a dotted JSON path as nested keys, cast or not, on every database', function () {
+    $collection = createCollection();
+    createEntry($collection, 'Bandung', ['address' => ['city' => 'Bandung', 'zip' => 40111]]);
+    createEntry($collection, 'Jakarta', ['address' => ['city' => 'Jakarta', 'zip' => 10110]]);
+    $titles = function (Closure $filter) use ($collection): array {
+        $q = EntryTranslation::query()->where('collection_id', $collection->id);
+        $filter($q);
+
+        return $q->pluck('title')->all();
+    };
+
+    expect($titles(fn ($q) => JsonField::where($q, 'data', 'address.city', '=', 'Bandung')))->toBe(['Bandung'])
+        ->and($titles(fn ($q) => JsonField::where($q, 'data', 'address.zip', '>', 20000, 'number')))->toBe(['Bandung'])
+        ->and($titles(fn ($q) => JsonField::orderBy($q, 'data', 'address.city', null, 'desc')))->toBe(['Jakarta', 'Bandung']);
+
+    // MySQL: one quoted key per level, like the SQLite and PostgreSQL paths.
+    $mysql = new MySqlConnection(fn () => null, 'app', '', ['driver' => 'mysql']);
+    $q = new Builder(new Illuminate\Database\Query\Builder($mysql));
+    $q->setModel(new EntryTranslation);
+    expect(JsonField::castExpression($q, 'data', 'address.zip', 'number'))->toContain("'$.\"address\".\"zip\"'")
+        ->and(JsonField::where($q, 'data', 'address.city', '=', 'Bandung')->toSql())->toContain("'$.\"address\".\"city\"'");
 });
 
 it('expands fieldset includes saved by older builders at the top level', function () {

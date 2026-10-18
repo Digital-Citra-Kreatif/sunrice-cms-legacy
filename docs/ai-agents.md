@@ -113,8 +113,9 @@ The agent can read the starter templates as examples, then write templates
 to `resources/views/sunrice/` and CSS/JS to `public/sunrice-theme/`, and
 check the result with `render_page`.
 
-Blade templates run PHP on the server. So writing them is limited to
-**super admins**, and you can turn it off with `SUNRICE_MCP_TEMPLATES=false`.
+Blade templates run PHP on the server. So writing them is off until you
+turn it on with `SUNRICE_MCP_TEMPLATES=true`, and even then limited to
+**super admins**.
 Each change is checked for syntax errors first, and the previous version
 is kept in `storage/app/sunrice/template-backups/`.
 
@@ -126,7 +127,7 @@ is kept in `storage/app/sunrice/template-backups/`.
     'enabled' => env('SUNRICE_MCP_ENABLED', true),
     'path' => 'mcp',                              // the endpoint: POST /mcp
     'local_user' => env('SUNRICE_MCP_USER'),      // for `mcp:start sunrice`
-    'templates' => env('SUNRICE_MCP_TEMPLATES', true),
+    'templates' => env('SUNRICE_MCP_TEMPLATES', false),
     'error_log' => env('SUNRICE_MCP_ERROR_LOG', true), // read_error_log
     'log_path' => env('SUNRICE_MCP_LOG_PATH'),         // default storage/logs
     'commands' => ['sunrice:publish-scheduled', 'sunrice:translate', 'cache:clear', /* … */],
