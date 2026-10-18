@@ -6,10 +6,12 @@ namespace Sunrice\Mcp;
 
 use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Sunrice\Activity\ActivityLogger;
 use Sunrice\Models\ApiToken;
+use Sunrice\Security\SecurityLog;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -38,9 +40,18 @@ class AuthenticateToken
         app(ActivityLogger::class)->actingVia('ai', $token->name);
         $request->attributes->set('sunrice.api_token_name', $token->name);
 
-        // At most once a minute, not on every call.
-        if ($token->last_used_at === null || $token->last_used_at->lt(now()->subMinute())) {
-            $token->forceFill(['last_used_at' => now()])->saveQuietly();
+        // A token used from a new IP may have been copied: a security event.
+        $ip = (string) $request->ip();
+        if ($token->last_used_ip !== null && $token->last_used_ip !== $ip) {
+            app(SecurityLog::class)->record('token used from new IP', $user instanceof Model ? $user : null, "AI token “{$token->name}”", [
+                'token' => $token->name,
+                'note' => "from {$ip} (before: {$token->last_used_ip})",
+            ]);
+        }
+
+        // At most once a minute, not on every call (and whenever the IP changes).
+        if ($token->last_used_at === null || $token->last_used_at->lt(now()->subMinute()) || $token->last_used_ip !== $ip) {
+            $token->forceFill(['last_used_at' => now(), 'last_used_ip' => $ip])->saveQuietly();
         }
 
         return $next($request);

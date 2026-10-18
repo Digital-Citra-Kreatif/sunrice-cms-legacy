@@ -47,11 +47,12 @@ Nama pengguna disimpan sebagaimana adanya saat itu, sehingga baris tetap terbaca
 
 ### Asal perubahan
 
-Kolom **Source** memiliki tiga nilai:
+Kolom **Source** memiliki empat nilai:
 
 - **Admin**: seseorang yang bekerja di admin.
 - **AI agent**: agen AI yang terhubung melalui [Akses AI](ai-access.md). Nama token aksesnya ditampilkan di belakang, misalnya `AI agent · Claude Desktop`. **User** adalah pemilik token tersebut.
 - **System**: tugas yang dijalankan di server, seperti impor atau terjemahan otomatis.
+- **Security**: peristiwa keamanan, seperti login, kata sandi yang salah, akun yang terkunci, atau login dua langkah yang dimatikan. Lihat [Peristiwa keamanan](#peristiwa-keamanan).
 
 ![Log aktivitas dengan Source diatur ke AI agent: setiap baris bertuliskan AI agent · Claude Desktop, dengan pengguna pemilik token](images/activity-log-ai-agent.webp)
 
@@ -60,7 +61,7 @@ Kolom **Source** memiliki tiga nilai:
 Di atas tabel terdapat kotak pencarian dan filter. Gabungkan keduanya untuk mempersempit daftar:
 
 - **Period**: **Last 24 hours**, **Last 7 days**, **Last 30 days**, atau **Last 90 days**.
-- **Source**: **Admin**, **AI agent**, atau **System**.
+- **Source**: **Admin**, **AI agent**, **System**, atau **Security**.
 - **Action**: misalnya hanya "deleted".
 - **Type**: jenis hal yang berubah, seperti entry, term, atau setting.
 - **User**: satu orang, atau **System**.
@@ -77,6 +78,28 @@ Kotak pencarian (**Search by name, user or token…**) mencari baris berdasarkan
 
 > [!TIP]
 > Untuk menjawab "siapa yang menghapus halaman ini?", cari judul halaman itu dan atur **Action** ke deleted atau trashed.
+
+### Peristiwa keamanan
+
+Atur **Source** ke **Security** untuk melihat siapa yang login dan apa yang gagal, termasuk percobaan oleh orang yang tidak pernah berhasil masuk:
+
+- **logged in** / **logged out**: login dan logout admin.
+- **login failed**: kata sandi salah. **User** adalah akun yang emailnya diketik, atau email itu sendiri jika tidak ada akun dengan email tersebut.
+- **login blocked** dan **account locked**: terlalu banyak kata sandi atau kode login yang salah. {panel} membuat orang tersebut menunggu.
+- **login code failed**: kode login dua langkah yang salah.
+- **password reset requested** / **password reset**: seseorang memakai **Forgot password?**, atau membuat kata sandi baru.
+- **token used from new IP**: token akses AI dipakai dari tempat yang berbeda dari sebelumnya. Jika tidak ada anggota tim yang berpindah tempat, cabut token itu di **AI access**.
+- **upload blocked**: seseorang mencoba mengunggah skrip atau program, seperti file `.php`.
+- **exported**: sebuah daftar atau kiriman formulir diunduh sebagai CSV.
+- **two-factor turned on/off** dan **code snippets changed**: pengaturan yang melindungi admin atau dijalankan di setiap halaman.
+
+**Details** menampilkan alasannya dan alamat IP asal percobaan tersebut.
+
+> [!WARNING]
+> Banyak baris **login failed** untuk satu akun dalam waktu singkat, sebuah **account locked**, atau **logged in** dari IP yang tidak Anda kenal bisa berarti seseorang mencoba membobol masuk. Tanyakan kepada orang tersebut apakah itu dirinya, dan ganti kata sandinya jika bukan.
+
+> [!TECHNICAL]
+> Peristiwa keamanan juga dapat ditulis ke file log untuk alat di server: atur `SUNRICE_SECURITY_LOG_CHANNEL` (misalnya `daily`) di `.env`. Lihat [Security events](docs:activity-log.md#security-events).
 
 ## Memangkas baris lama
 

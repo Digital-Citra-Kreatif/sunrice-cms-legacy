@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Sunrice\Events\ContentChanged;
 use Sunrice\Jobs\GenerateImageSizes;
 use Sunrice\Models\Asset;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\SafeSvg;
 
 /**
@@ -113,6 +114,12 @@ class UploadAsset
 
         $extension = strtolower($file->getClientOriginalExtension());
         if (in_array($extension, static::BLOCKED_EXTENSIONS, true) || ! in_array($extension, static::allowedExtensions(), true)) {
+            // Only the dangerous kinds (scripts, executables) are a security
+            // event; a .docx where only images are allowed is a mistake.
+            if (in_array($extension, static::BLOCKED_EXTENSIONS, true)) {
+                static::recordBlocked($file, ".{$extension} files are never accepted");
+            }
+
             throw ValidationException::withMessages([
                 'file' => ".{$extension} files can't be uploaded. Allowed: ".implode(', ', static::allowedExtensions()).'.',
             ]);
@@ -120,10 +127,18 @@ class UploadAsset
 
         // Served from the site's own domain: an SVG must not be able to run script.
         if (($extension === 'svg' || str_contains((string) $file->getMimeType(), 'svg')) && ! SafeSvg::isSafe((string) $file->getContent())) {
+            static::recordBlocked($file, 'SVG with scripts or links that run code');
+
             throw ValidationException::withMessages([
                 'file' => 'This SVG contains scripts or links that could run code, so it can\'t be uploaded. Export it again without scripts, or upload a PNG.',
             ]);
         }
+    }
+
+    protected static function recordBlocked(UploadedFile $file, string $reason): void
+    {
+        $name = Str::limit($file->getClientOriginalName(), 120, '');
+        app(SecurityLog::class)->record('upload blocked', null, $name, ['note' => "{$name}: {$reason}"]);
     }
 
     /**

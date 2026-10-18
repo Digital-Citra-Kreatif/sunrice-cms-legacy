@@ -6,6 +6,7 @@ namespace Sunrice\Auth;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Sunrice\Security\SecurityLog;
 
 /**
  * Brute-force protection for the admin login. Wrong passwords are counted
@@ -38,6 +39,10 @@ class LoginThrottle
 
     public function failed(string $email, string $ip): void
     {
+        $security = app(SecurityLog::class);
+        $account = SecurityLog::accountFor($email);
+        $security->record('login failed', $account, $email, ['email' => $email, 'note' => 'wrong password']);
+
         $config = (array) config('sunrice.auth.throttle', []);
         foreach ($this->limits($email, $ip) as $scope => [$key, $max]) {
             $decay = match ($scope) {
@@ -48,6 +53,14 @@ class LoginThrottle
             RateLimiter::hit($key, $decay);
             if ($max > 0 && RateLimiter::attempts($key) === $max) {
                 Log::warning('Sunrice: admin login locked after too many wrong passwords', ['scope' => $scope, 'email' => $email, 'ip' => $ip, 'seconds' => $decay]);
+                $security->record($scope === 'account' ? 'account locked' : 'login blocked', $account, $email, [
+                    'email' => $email,
+                    'note' => match ($scope) {
+                        'account' => "too many wrong passwords from any IP; locked for {$decay} seconds",
+                        'ip' => "this IP tried too many accounts; blocked for {$decay} seconds",
+                        'pair' => "too many wrong passwords from this IP; blocked for {$decay} seconds",
+                    },
+                ]);
             }
         }
 

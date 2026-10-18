@@ -368,6 +368,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Security events
+    |--------------------------------------------------------------------------
+    |
+    | Logins, failed and blocked logins, locked accounts, login codes,
+    | password resets, AI tokens used from a new IP, blocked uploads,
+    | exports and weakened settings are recorded in the activity log with
+    | the source "security". Set log_channel (e.g. "daily") to also write
+    | them to that log channel, for server tools that watch log files.
+    |
+    */
+
+    'security' => [
+        'log_channel' => env('SUNRICE_SECURITY_LOG_CHANNEL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Super admin role
     |--------------------------------------------------------------------------
     |

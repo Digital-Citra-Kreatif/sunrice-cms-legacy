@@ -17,6 +17,7 @@ use Sunrice\Activity\ActivityLogger;
 use Sunrice\Admin\Table\Column;
 use Sunrice\Admin\Table\TableQuery;
 use Sunrice\Models\ActivityLog;
+use Sunrice\Security\SecurityLog;
 
 /**
  * Manage → Activity log: who created, changed or deleted what, filterable
@@ -96,6 +97,7 @@ class ActivityLogController extends Controller
             'ai' => 'AI agent'.($line->via ? ' · '.$line->via : ''),
             'system' => 'System',
             'admin' => 'Admin',
+            SecurityLog::SOURCE => 'Security',
             default => Str::headline($line->source),
         };
     }
@@ -103,6 +105,10 @@ class ActivityLogController extends Controller
     /** "Updated entry “About us (Pages)”". */
     protected function sentence(ActivityLog $line): string
     {
+        // "Login failed: sari@example.com", "Two-factor turned off".
+        if ($line->source === SecurityLog::SOURCE) {
+            return Str::ucfirst($line->action).($line->subject_label ? ': '.$line->subject_label : '');
+        }
         $label = $line->subject_label ? '“'.$line->subject_label.'”' : '';
         if ($line->subject_type === 'system') {
             return trim(Str::ucfirst($line->action).' '.Str::lower((string) $line->subject_label));
@@ -123,6 +129,9 @@ class ActivityLogController extends Controller
         }
         if (! empty($properties['note'])) {
             $parts[] = (string) $properties['note'];
+        }
+        if ($line->source === SecurityLog::SOURCE && $line->ip_address) {
+            $parts[] = "IP {$line->ip_address}";
         }
 
         return Str::limit(implode('; ', $parts), 160) ?: '—';
@@ -148,6 +157,7 @@ class ActivityLogController extends Controller
                 ['value' => 'admin', 'label' => 'Admin'],
                 ['value' => 'ai', 'label' => 'AI agent'],
                 ['value' => 'system', 'label' => 'System'],
+                ['value' => SecurityLog::SOURCE, 'label' => 'Security'],
             ]],
             ['key' => 'action', 'label' => 'Action', 'type' => 'select', 'options' => $options('action')],
             ['key' => 'subject_type', 'label' => 'Type', 'type' => 'select', 'options' => $options('subject_type')],

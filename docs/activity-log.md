@@ -41,12 +41,46 @@ saved as a draft. Values aren't stored, only which fields changed.
     `AI agent · local (mcp:start)`.
   - **System**: the console or the queue (`sunrice:translate`, an import
     command).
+  - **Security**: a [security event](#security-events).
 - Visitors aren't recorded: a form submission isn't admin activity.
+
+## Security events
+
+Lines with the source **Security** record what matters for spotting a
+break-in, including attempts by people who aren't signed in yet:
+
+| Action | When |
+| --- | --- |
+| `logged in`, `logged out` | An admin login (with `with a login code` when two-factor is on) and logout. |
+| `login failed` | A wrong password. The user is the account of the email typed, or the email itself when no account has it. |
+| `login blocked` | Too many attempts (one line a minute per email and IP), or too many wrong login codes. |
+| `account locked` | An account reached the limit of wrong passwords from any IP (`auth.throttle.per_account`). |
+| `login code failed` | A wrong two-factor login code. |
+| `password reset requested`, `password reset` | The forgot-password form (also for emails without an account), and a completed reset. |
+| `token used from new IP` | An AI access token used from a different IP than the last time. |
+| `upload blocked` | A script or executable (`.php`, `.exe`…) or an SVG with scripts uploaded to the media library. |
+| `exported` | A CSV export of a table or of a form's submissions (personal data). |
+| `two-factor turned on`, `two-factor turned off` | In Settings → Security or with `sunrice:two-factor`. |
+| `code snippets changed` | Settings → Code snippets, which are printed on every page. |
+
+**Details** shows the reason and the IP; the browser's user agent is kept
+in the line's properties. Role and permission changes, new users and new AI
+tokens are ordinary lines (source Admin).
+
+- **To a log file too:** set `SUNRICE_SECURITY_LOG_CHANNEL` (config
+  `sunrice.security.log_channel`) to a log channel, e.g. `daily`, to also
+  write each event there, for tools such as fail2ban or a log service.
+- **In code:** every event fires `Sunrice\Events\SecurityEventRecorded`
+  (`action`, `user`, `label`, `properties`, `ip`, and the activity log
+  `line`, null when the log is off). Record your own with
+  `app(\Sunrice\Security\SecurityLog::class)->record('vpn login', $user, null, ['note' => '…'])`.
+- Security events are kept and pruned like other lines. With the activity
+  log turned off they still go to the log channel and fire the event.
 
 ## Filtering
 
 Filter by **period** (last 24 hours, 7, 30 or 90 days), **source** (Admin,
-AI agent, System), **action**, **type** (entry, term, setting…) and **user**
+AI agent, System, Security), **action**, **type** (entry, term, setting…) and **user**
 (or System), and search by the name of what changed, the user's name or the
 AI access token's name.
 

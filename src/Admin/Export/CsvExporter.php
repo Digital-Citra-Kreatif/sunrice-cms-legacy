@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Response;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 use Sunrice\Admin\Table\Column;
 use Sunrice\Admin\Table\TableQuery;
+use Sunrice\Security\SecurityLog;
 use Sunrice\Support\CsvCell;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -22,6 +23,8 @@ class CsvExporter
      */
     public function download(TableQuery $table, array $columns, string $filename = 'export.csv'): StreamedResponse
     {
+        app(SecurityLog::class)->record('exported', null, $filename, ['note' => "{$filename} (CSV)"]);
+
         return Response::streamDownload(function () use ($table, $columns): void {
             $writer = SimpleExcelWriter::create('php://output', 'csv');
             $writer->addHeader(array_map(fn (Column $c) => $c->label, $columns));
