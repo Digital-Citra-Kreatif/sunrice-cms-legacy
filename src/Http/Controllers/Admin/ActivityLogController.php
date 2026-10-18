@@ -42,6 +42,8 @@ class ActivityLogController extends Controller
             ->filter('subject_type', fn (Builder $q, mixed $value) => $q->where('subject_type', $value))
             ->filter('source', fn (Builder $q, mixed $value) => $q->where('source', $value))
             ->filter('user', fn (Builder $q, mixed $value) => $value === 'system' ? $q->whereNull('user_id') : $q->where('user_id', $value))
+            // One account's security events (Users → a user → Security).
+            ->filter('account', fn (Builder $q, mixed $value) => $q->where('subject_type', 'account')->where('subject_id', (string) $value))
             ->filter('period', fn (Builder $q, mixed $value) => $q->where('created_at', '>=', now()->subDays(max(1, (int) $value))))
             ->sortable(['created_at'])
             ->apply($request);

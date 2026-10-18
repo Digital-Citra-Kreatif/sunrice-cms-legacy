@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Sunrice\Activity\ActivityLogger;
 use Sunrice\Models\ApiToken;
+use Sunrice\Security\AccountGuard;
 use Sunrice\Security\SecurityLog;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,6 +32,10 @@ class AuthenticateToken
         }
         if (! method_exists($user, 'can') || ! $user->can('sunrice.ai-access')) {
             return response()->json(['error' => 'This user may not connect AI agents (permission "Connect AI agents").'], 403);
+        }
+
+        if (app(AccountGuard::class)->isLocked($user)) {
+            return response()->json(['error' => 'This account is locked. Ask an administrator to unlock it.'], 403);
         }
 
         Auth::guard(config('sunrice.auth.guard', 'web'))->setUser($user);

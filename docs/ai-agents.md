@@ -69,7 +69,7 @@ email of the user it acts as.
 | Templates | `get_template_guide`, `read_template`, `write_template`, `render_page` |
 | Commands | `run_command` (only the commands in `sunrice.mcp.commands`) |
 | Errors | `read_error_log`: recent errors from the Laravel log, grouped, with the file, line and stack trace, so the agent can explain the cause and suggest a fix (needs **Let AI agents read the error log**) |
-| Activity | `get_activity`: the [activity log](activity-log.md), filtered by days, source, action, type, user or text; `mine: true` for what this token changed (needs **View the activity log**) |
+| Activity | `get_activity`: the [activity log](activity-log.md), filtered by days, source, action, type, user or text; `mine: true` for what this token changed; `source: "security"` for logins, lockouts and alerts, with the IP (needs **View the activity log**) |
 
 Packages add tools of their own with `Sunrice::registerMcpTool()` (see [Packages](packages.md#tools-for-ai-agents)); they are listed after these.
 

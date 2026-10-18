@@ -93,6 +93,37 @@ also in Settings → Security):
 `security.log_channel` (`SUNRICE_SECURITY_LOG_CHANNEL`) also writes every
 security event to a log channel, for tools like fail2ban or a log service.
 
+## Responding
+
+When an alert looks real, open **Users**, click the account and use its
+**Security** card (needs the right to edit that user):
+
+| Button | What it does |
+| --- | --- |
+| **Sign out everywhere** | Ends the account's sessions on every device: they are signed out on their next admin page, and "remember me" stops working. With the database session driver the sessions are also deleted right away. On your own account it's **Sign out other devices** and keeps this one. |
+| **Revoke AI tokens** | Deletes the account's AI access tokens; agents using them stop working. |
+| **Lock account** | Signs the account out everywhere, and until it's unlocked it can't log in (even with the right password), open the admin or use its AI tokens. Nothing is deleted. You can add a reason. You can't lock yourself, and only super admins can lock super admins. |
+| **Unlock** | Lifts a lock, also one after too many wrong passwords. |
+
+The card also shows the last login with its IP, the number of AI tokens and
+the account's latest security events, with a link to all of them in the
+activity log. Locked accounts have a **Locked** badge in the Users list.
+Each action is recorded as a security event.
+
+If every administrator is locked, unlock one from the server:
+
+```bash
+php artisan sunrice:unlock admin@example.com
+```
+
+AI agents with the "View the activity log" permission can read the security
+events with the `get_activity` tool (`source: "security"`), for example to
+answer "any suspicious logins this week?".
+
+A good order when an account may be in the wrong hands: lock it, reset its
+password (Users → the user → New password), check its latest events and the
+activity log for what it changed, then unlock it and tell the owner.
+
 ## Your own rules
 
 Listen to `SecurityEventRecorded` in your app to add rules or send alerts

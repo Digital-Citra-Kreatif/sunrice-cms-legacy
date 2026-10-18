@@ -9,6 +9,7 @@ import { CollapsibleCard } from '@/components/app/collapsible-card';
 import { InputError } from '@/components/app/input-error';
 import { useBreadcrumbs } from '@/components/app/breadcrumbs';
 import { DeleteUserDialog, type DeletableUser } from '@/components/app/delete-user-dialog';
+import { UserSecurityCard, type UserSecurity } from '@/components/app/user-security-card';
 import { adminUrl } from '@/lib/route';
 import { useCan } from '@/lib/can';
 import { useUnsavedChanges } from '@/lib/use-unsaved-changes';
@@ -19,10 +20,11 @@ interface Props {
     /** assignable: strictly below the current user (only those can be given or taken away). */
     roles: { id: number; name: string; assignable?: boolean }[];
     others?: DeletableUser[];
+    security?: UserSecurity | null;
 }
 
 /** Create or edit a user: name, email, password and roles. */
-export default function UserEdit({ user, roles, others = [] }: Props) {
+export default function UserEdit({ user, roles, others = [], security = null }: Props) {
     const { adminPath } = usePage<SharedProps>().props;
     const can = useCan();
     const isNew = user === null;
@@ -133,6 +135,16 @@ export default function UserEdit({ user, roles, others = [] }: Props) {
                 {roles.length === 0 && <p className="text-sm text-muted-foreground">No roles yet.</p>}
                 <InputError message={rolesError} />
             </CollapsibleCard>
+
+            {!isNew && security && (
+                <UserSecurityCard
+                    name={user.name}
+                    isSelf={user.is_self}
+                    security={security}
+                    url={adminUrl(`users/${user.id}`, adminPath)}
+                    logUrl={adminUrl(`activity?filters[source]=security&filters[account]=${user.id}`, adminPath)}
+                />
+            )}
 
             <p className="text-xs text-muted-foreground">{form.isDirty ? 'Unsaved changes' : isNew ? 'Not saved yet' : 'All changes saved'} · Ctrl/⌘ S</p>
 

@@ -14,6 +14,7 @@ Every Sunrice command, what it does and its options. Run
 | `sunrice:mcp-token {email}` | Creates an access token for AI agents acting as that user (shown once). `--name=`, `--list`, `--revoke=ID`. See [AI agents](ai-agents.md). |
 | `sunrice:prune-activity` | Deletes [activity log](activity-log.md) entries older than 180 days (`sunrice.activity.prune_days`); `--days=30` for another age. |
 | `sunrice:import-structure {file}` | Creates fieldsets, blueprints, taxonomies, collections, globals, forms, draft entries and menus from a definition file (`.php` returning an array, or `.json`). Safe to rerun; `--dry-run` reports only, `--force` overwrites items that differ. See [Importing structure](content-modeling.md#importing-structure). |
+| `sunrice:unlock {email}` | Unlocks an admin account, locked by an administrator or after too many wrong passwords. The way back in when every administrator is locked. See [Security](security.md#responding). |
 | `sunrice:two-factor {on\|off}` | Turns two-factor (emailed code) login on or off; no argument shows the current state. The way back in if mail breaks while it's on. See [Mail](mail.md#two-factor-login). |
 
 After upgrading the package:

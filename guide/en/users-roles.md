@@ -38,6 +38,17 @@ Tell the person the admin address (usually your site address followed by `/cms`)
 
 There is no separate profile page. If you forget your own password, use **Forgot password?** on the login page; a reset link is emailed to you.
 
+### When an account may be in the wrong hands
+
+If a security alert email or something in the activity log makes you think someone else is using an account, open the person's page in **Users** and scroll to the **Security** card:
+
+1. Click **Lock account**, add a reason if you like, and click **Lock account** again. They are signed out everywhere and can't log in, open the admin or use AI agents until the account is unlocked. Nothing is deleted.
+2. Set a new password in the **Password** card and click **Save**.
+3. Look at **Latest security events** (click **See all in the activity log** for more) to see where and when the account was used.
+4. Click **Unlock** and give the person their new password.
+
+The other buttons: **Sign out everywhere** ends the person's sessions on every device without locking the account; **Revoke AI tokens** stops any AI agents connected with their account. On your own page the first one is **Sign out other devices** (for a lost phone or a shared computer). Locked accounts have a red **Locked** badge in the Users list. An account locked after too many wrong passwords can be unlocked here too.
+
 ### Deleting a user
 
 1. In the **Users** list, click the bin next to the person. (You can also open the person's page and click the bin button next to **Save** at the top.)

@@ -18,6 +18,7 @@ use Sunrice\Frontend\MenuBuilder;
 use Sunrice\Frontend\MenuNode;
 use Sunrice\Frontend\TemplateContext;
 use Sunrice\Http\Middleware\Authenticate;
+use Sunrice\Http\Middleware\EnsureAccountActive;
 use Sunrice\Http\Middleware\EnsureCanAccessAdmin;
 use Sunrice\Http\Middleware\HandleSunriceInertiaRequests;
 use Sunrice\Query\EntryQuery;
@@ -165,7 +166,7 @@ class Sunrice
             ['web'],
             (array) config('sunrice.admin.middleware', []),
             [HandleSunriceInertiaRequests::class],
-            $authenticated ? [Authenticate::class, EnsureCanAccessAdmin::class] : [],
+            $authenticated ? [Authenticate::class, EnsureAccountActive::class, EnsureCanAccessAdmin::class] : [],
         );
     }
 
