@@ -94,3 +94,69 @@ it('leaves pages a hook refuses out of the full-page cache', function () {
     expect(ResponseCache::hasBeenCached(Request::create('/about')))->toBeTrue()
         ->and(ResponseCache::hasBeenCached(Request::create('/cart')))->toBeFalse();
 })->skip($responseCacheMissing, 'spatie/laravel-responsecache is not installed');
+
+it('skips the cache for requests carrying flashed session data', function () {
+    $request = Request::create('/about');
+    $request->setLaravelSession(app('session.store'));
+    expect(Sunrice::bypassesPageCache($request))->toBeFalse();
+
+    // Old form input and messages from the last request (e.g. a comment form's
+    // refilled name and email) must never be stored for other visitors.
+    $request->session()->flash('_old_input', ['author_email' => 'me@example.com']);
+    expect(Sunrice::bypassesPageCache($request))->toBeTrue()
+        ->and(Sunrice::shouldCachePage($request))->toBeFalse();
+
+    $request->session()->ageFlashData();
+    expect(Sunrice::bypassesPageCache($request))->toBeTrue();
+
+    $request->session()->ageFlashData();
+    expect(Sunrice::bypassesPageCache($request))->toBeFalse();
+});
+
+it('lets packages bypass the cache for some visitors', function () {
+    Sunrice::bypassPageCacheUsing(fn (Request $request) => $request->cookies->has('cart'));
+
+    $shopper = Request::create('/about', cookies: ['cart' => 'abc']);
+    expect(Sunrice::bypassesPageCache($shopper))->toBeTrue()
+        ->and(Sunrice::shouldCachePage($shopper))->toBeFalse()
+        ->and(Sunrice::bypassesPageCache(Request::create('/about')))->toBeFalse();
+});
+
+it('takes the shortest page lifetime a hook asks for', function () {
+    expect(Sunrice::pageCacheLifetime(Request::create('/about')))->toBeNull();
+
+    Sunrice::pageCacheLifetimeUsing(fn (Request $request, ?TemplateContext $page) => null);
+    Sunrice::pageCacheLifetimeUsing(fn (Request $request, ?TemplateContext $page) => $request->is('products/*') ? 300 : null);
+    Sunrice::pageCacheLifetimeUsing(fn (Request $request, ?TemplateContext $page) => $request->is('products/sale') ? 60 : null);
+
+    expect(Sunrice::pageCacheLifetime(Request::create('/about')))->toBeNull()
+        ->and(Sunrice::pageCacheLifetime(Request::create('/products/shoe')))->toBe(300)
+        ->and(Sunrice::pageCacheLifetime(Request::create('/products/sale')))->toBe(60);
+});
+
+it('neither serves nor stores cached pages for bypassed visitors, and shortens lifetimes', function () {
+    app()->register(ResponseCacheServiceProvider::class);
+    config(['sunrice.cache.full_page' => true, 'responsecache.enabled' => true, 'responsecache.cache.store' => 'array',
+        'responsecache.cache.lifetime_in_seconds' => 3600]);
+    FullPageCacheProfile::useUnlessConfigured();
+    app(Kernel::class)->appendMiddlewareToGroup('web', CacheResponse::class);
+    Sunrice::bypassPageCacheUsing(fn (Request $request) => $request->cookies->has('cart'));
+    Sunrice::pageCacheLifetimeUsing(fn (Request $request, ?TemplateContext $page) => $page?->entry ? 120 : null);
+
+    $profile = new FullPageCacheProfile;
+    expect($profile->cacheLifetimeInSeconds(Request::create('/elsewhere')))->toBe(3600);
+    get('/about')->assertOk();
+    expect($profile->cacheLifetimeInSeconds(request()))->toBe(120);
+
+    // A visitor with flashed input renders the page fresh and it isn't stored.
+    ResponseCache::clear();
+    $this->withSession(['_flash.old' => ['_old_input'], '_old_input' => ['author_email' => 'me@example.com']])->get('/about')->assertOk();
+    expect(ResponseCache::hasBeenCached(Request::create('/about')))->toBeFalse();
+    $this->flushSession();
+    get('/about')->assertOk();
+    expect(ResponseCache::hasBeenCached(Request::create('/about')))->toBeTrue();
+
+    // A shopper with a cart isn't served the anonymous copy.
+    $this->withUnencryptedCookie('cart', 'abc')->get('/about')->assertOk();
+    expect($profile->enabled(request()))->toBeFalse();
+})->skip($responseCacheMissing, 'spatie/laravel-responsecache is not installed');

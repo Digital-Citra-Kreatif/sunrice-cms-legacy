@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Full-page cache**: requests carrying flashed session data (refilled
+  form input, errors, status messages) are never cached or served from the
+  cache, so one visitor's typed name and email can't be shown to the next.
+  Packages can send some visitors past the cache with
+  `Sunrice::bypassPageCacheUsing()` (a shopper with a cart) and shorten
+  some pages' lifetime with `Sunrice::pageCacheLifetimeUsing()`. See
+  [Caching](docs/caching.md).
 - **Who can manage whom** (breaking): people with the users or roles
   permissions can only manage users and roles with strictly fewer
   permissions than their own, can't change their own roles, and can only

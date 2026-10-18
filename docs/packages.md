@@ -73,6 +73,8 @@ class CommerceServiceProvider extends ServiceProvider
 
         // Leave per-visitor pages out of the full-page cache.
         Sunrice::cachePageUsing(fn ($request, $page) => ! $request->is('cart', 'checkout*'));
+        // Visitors with a cart get fresh pages everywhere.
+        Sunrice::bypassPageCacheUsing(fn ($request) => $request->cookies->has('cart'));
 
         // A list + editor for a table, with actions (see Model resources).
         Sunrice::registerResource(OrderResource::class);
