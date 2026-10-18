@@ -112,7 +112,7 @@ Laravel routes (`routes/web.php`) win over all of these.
 
 ## Parent pages
 
-Turn on **Hierarchical** for a collection (Structure → Collections →
+Turn on **Hierarchical** for a collection (Manage → Collections →
 Pages & URLs) and each entry gets a **Parent** picker in the editor. A
 child's URL starts with its parents' slugs: with the route `/{slug}`,
 *Team* under *About* lives at `/about/team`, and *Leaders* under *Team* at

@@ -30,7 +30,7 @@ child terms), `order-by`, `with` (extra eager loads).
 `order-by` takes `manual` (the drag-and-drop order from the admin),
 `published_at`, `created_at`, `updated_at`, `title` or a field handle,
 written `-created_at` or `created_at desc`; several are comma-separated.
-Without it, entries follow the collection's **Order** setting (Structure →
+Without it, entries follow the collection's **Order** setting (Manage →
 Collections), which also orders the listing page and the admin list.
 
 A collection with **Each entry has its own page** turned off is a list of

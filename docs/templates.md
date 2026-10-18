@@ -132,7 +132,7 @@ per language:
   (`['title' => …, 'intro' => …]`, falling back to the main language);
 - any fields you like: create a blueprint (e.g. `description` rich text,
   `image` asset, a `hero` flexible field…) and pick it as **Listing
-  blueprint** under Structure → Collections → Pages & URLs. Read them with
+  blueprint** under Manage → Collections → Pages & URLs. Read them with
   `$collection->archive('handle')`, hydrated like entry fields. As with
   entries, translatable fields can differ per language and the others are
   shared with the main language.
