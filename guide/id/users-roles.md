@@ -38,6 +38,17 @@ Sampaikan alamat admin (biasanya alamat situs Anda diikuti `/cms`), email, dan k
 
 Tidak ada halaman profil terpisah. Jika Anda lupa kata sandi sendiri, gunakan **Forgot password?** di halaman login; tautan reset akan dikirim ke email Anda.
 
+### Jika sebuah akun mungkin dipakai orang lain
+
+Jika email peringatan keamanan atau sesuatu di log aktivitas membuat Anda curiga ada orang lain yang memakai sebuah akun, buka halaman orang tersebut di **Users** lalu gulir ke kartu **Security**:
+
+1. Klik **Lock account**, isi alasan jika mau, lalu klik **Lock account** lagi. Orang tersebut dikeluarkan dari semua perangkat dan tidak dapat login, membuka admin, atau memakai agen AI sampai akunnya dibuka kembali. Tidak ada yang dihapus.
+2. Atur kata sandi baru di kartu **Password** lalu klik **Save**.
+3. Lihat **Latest security events** (klik **See all in the activity log** untuk selengkapnya) untuk mengetahui di mana dan kapan akun itu dipakai.
+4. Klik **Unlock** dan berikan kata sandi baru kepada orang tersebut.
+
+Tombol lainnya: **Sign out everywhere** mengakhiri sesi orang tersebut di semua perangkat tanpa mengunci akun; **Revoke AI tokens** menghentikan agen AI yang terhubung dengan akunnya. Di halaman Anda sendiri, tombol pertama bernama **Sign out other devices** (untuk ponsel yang hilang atau komputer bersama). Akun yang terkunci memiliki label merah **Locked** di daftar Users. Akun yang terkunci karena terlalu banyak salah kata sandi juga dapat dibuka di sini.
+
 ### Menghapus pengguna
 
 1. Di daftar **Users**, klik ikon tempat sampah di samping orang tersebut. (Anda juga dapat membuka halaman orang tersebut dan mengklik tombol tempat sampah di sebelah **Save** di bagian atas.)

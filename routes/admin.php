@@ -29,7 +29,7 @@ Route::middleware('guest:'.config('sunrice.auth.guard', 'web'))->group(function 
 
 Route::post('logout', [Admin\Auth\LoginController::class, 'destroy'])->name('logout');
 
-Route::middleware([Middleware\Authenticate::class, Middleware\EnsureCanAccessAdmin::class])->group(function (): void {
+Route::middleware([Middleware\Authenticate::class, Middleware\EnsureAccountActive::class, Middleware\EnsureCanAccessAdmin::class])->group(function (): void {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
     Route::put('table-preferences/{table}', [Admin\TablePreferencesController::class, 'update'])->name('table-preferences.update');
 
@@ -173,6 +173,10 @@ Route::middleware([Middleware\Authenticate::class, Middleware\EnsureCanAccessAdm
     Route::get('users/{user}/edit', [Admin\UsersController::class, 'edit'])->name('users.edit');
     Route::put('users/{user}', [Admin\UsersController::class, 'update'])->name('users.update');
     Route::delete('users/{user}', [Admin\UsersController::class, 'destroy'])->name('users.destroy');
+    Route::post('users/{user}/sign-out', [Admin\UserSecurityController::class, 'signOut'])->name('users.sign-out');
+    Route::post('users/{user}/revoke-tokens', [Admin\UserSecurityController::class, 'revokeTokens'])->name('users.revoke-tokens');
+    Route::post('users/{user}/lock', [Admin\UserSecurityController::class, 'lock'])->name('users.lock');
+    Route::delete('users/{user}/lock', [Admin\UserSecurityController::class, 'unlock'])->name('users.unlock');
     Route::get('roles', [Admin\RolesController::class, 'index'])->name('roles.index');
     Route::get('roles/create', [Admin\RolesController::class, 'create'])->name('roles.create');
     Route::post('roles', [Admin\RolesController::class, 'store'])->name('roles.store');

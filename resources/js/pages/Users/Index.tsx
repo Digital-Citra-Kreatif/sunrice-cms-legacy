@@ -9,7 +9,7 @@ import { useCan } from '@/lib/can';
 import type { ColumnDef, Paginated, SharedProps } from '@/types';
 import { DeleteUserDialog, type DeletableUser } from '@/components/app/delete-user-dialog';
 
-interface UserRow { id: number; name: string; email: string; roles: string[]; content?: { entries: number; assets: number }; can?: { update: boolean; delete: boolean } }
+interface UserRow { id: number; name: string; email: string; roles: string[]; locked?: boolean; content?: { entries: number; assets: number }; can?: { update: boolean; delete: boolean } }
 
 interface Props {
     columns: ColumnDef[];
@@ -43,7 +43,14 @@ export default function UsersIndex({ columns, rows, meta, filters, others }: Pro
                 searchPlaceholder="Search by name or email…"
                 rowHref={(u) => ((u.can?.update ?? can('sunrice.users.edit')) ? adminUrl(`users/${u.id}/edit`, adminPath) : null)}
                 renderCell={(u, column) => {
-                    if (column.key === 'name') return <span className="font-medium">{u.name}</span>;
+                    if (column.key === 'name') {
+                        return (
+                            <span className="flex items-center gap-2">
+                                <span className="font-medium">{u.name}</span>
+                                {u.locked && <Badge variant="destructive">Locked</Badge>}
+                            </span>
+                        );
+                    }
                     if (column.key === 'roles') {
                         return u.roles.length === 0
                             ? <span className="text-muted-foreground">—</span>

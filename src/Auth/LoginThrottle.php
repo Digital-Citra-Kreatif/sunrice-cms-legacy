@@ -76,6 +76,20 @@ class LoginThrottle
         RateLimiter::clear($limits['account'][0]);
     }
 
+    /** Seconds this email stays locked after too many wrong passwords (0: not locked). */
+    public function accountLockedFor(string $email): int
+    {
+        [$key, $max] = $this->limits($email, '')['account'];
+
+        return $max > 0 && RateLimiter::tooManyAttempts($key, $max) ? max(1, RateLimiter::availableIn($key)) : 0;
+    }
+
+    /** Forget this email's wrong passwords (an administrator unlocked it). */
+    public function clearAccount(string $email): void
+    {
+        RateLimiter::clear($this->limits($email, '')['account'][0]);
+    }
+
     /** @return array{pair: array{0: string, 1: int}, ip: array{0: string, 1: int}, account: array{0: string, 1: int}} */
     protected function limits(string $email, string $ip): array
     {

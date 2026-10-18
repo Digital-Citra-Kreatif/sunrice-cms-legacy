@@ -13,6 +13,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -23,10 +24,15 @@ use Sunrice\Actions\Users\DeleteUser;
 use Sunrice\Activity\ActivityLogger;
 use Sunrice\Admin\Table\Column;
 use Sunrice\Admin\Table\TableQuery;
+use Sunrice\Auth\LoginThrottle;
+use Sunrice\Models\AccountSecurity;
+use Sunrice\Models\ActivityLog;
+use Sunrice\Models\ApiToken;
 use Sunrice\Models\Asset;
 use Sunrice\Models\Entry;
 use Sunrice\Permissions\PermissionRank;
 use Sunrice\Policies\UserPolicy;
+use Sunrice\Security\AccountGuard;
 use Sunrice\Security\SecurityLog;
 use Sunrice\Sunrice;
 
@@ -56,6 +62,7 @@ class UsersController extends Controller
         $entries = Entry::query()->whereIn('author_id', $ids)->groupBy('author_id')->selectRaw('author_id, count(*) as total')->pluck('total', 'author_id');
         $assets = Asset::query()->whereIn('uploaded_by', $ids)->groupBy('uploaded_by')->selectRaw('uploaded_by, count(*) as total')->pluck('total', 'uploaded_by');
         $roles = Role::query()->orderBy('name')->get(['id', 'name']);
+        $locked = AccountSecurity::query()->whereIn('user_id', $ids)->whereNotNull('locked_at')->pluck('user_id')->map(fn ($id) => (string) $id)->all();
 
         return Inertia::render('Users/Index', [
             'columns' => [
@@ -69,6 +76,7 @@ class UsersController extends Controller
                 'email' => $u->getAttribute('email'),
                 'roles' => $u->getAttribute('roles')->pluck('name'),
                 'content' => ['entries' => (int) ($entries[$u->getKey()] ?? 0), 'assets' => (int) ($assets[$u->getKey()] ?? 0)],
+                'locked' => in_array((string) $u->getKey(), $locked, true),
                 // What the current user may do to that account (super admins are protected;
                 // roles and permissions are loaded with the page for PermissionRank).
                 'can' => [
@@ -141,7 +149,49 @@ class UsersController extends Controller
             ])->values(),
             // Who could receive this user's content when deleting them.
             'others' => $user === null ? [] : static::others($user->getKey()),
+            'security' => $user === null ? null : static::security($user),
         ]);
+    }
+
+    /**
+     * The Security card: lock state, AI tokens, the last login and the
+     * latest security events about this account.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function security(Model $user): array
+    {
+        $state = app(AccountGuard::class)->state($user);
+        $email = (string) $user->getAttribute('email');
+        $events = ActivityLog::query()
+            ->where('source', SecurityLog::SOURCE)->where('subject_type', 'account')->where('subject_id', (string) $user->getKey())
+            ->where('action', '!=', 'alert sent')
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->limit(8)->get();
+        $lastLogin = ActivityLog::query()
+            ->where('source', SecurityLog::SOURCE)->where('action', 'logged in')->where('subject_id', (string) $user->getKey())
+            ->latest('id')->first();
+
+        return [
+            'locked' => $state === null || $state->locked_at === null ? null : [
+                'at' => $state->locked_at->toIso8601String(),
+                'by' => $state->locked_by,
+                'reason' => $state->locked_reason,
+            ],
+            // Locked for a while after too many wrong passwords.
+            'password_lock_minutes' => (int) ceil(app(LoginThrottle::class)->accountLockedFor($email) / 60),
+            'signed_out_at' => $state?->signed_out_at?->toIso8601String(),
+            'tokens' => ApiToken::query()->where('user_id', $user->getKey())->count(),
+            'last_login' => $lastLogin === null ? null : ['at' => $lastLogin->created_at?->toIso8601String(), 'ip' => $lastLogin->ip_address],
+            'events' => $events->map(fn (ActivityLog $line) => [
+                'id' => $line->id,
+                'at' => $line->created_at?->toIso8601String(),
+                'action' => Str::ucfirst($line->action),
+                'note' => $line->properties['note'] ?? null,
+                'ip' => $line->ip_address,
+                'by' => (string) $line->user_id === (string) $user->getKey() ? null : $line->user_name,
+            ])->values(),
+        ];
     }
 
     public function store(Request $request): RedirectResponse

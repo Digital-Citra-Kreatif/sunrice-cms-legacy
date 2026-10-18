@@ -18,6 +18,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Auth\LoginThrottle;
 use Sunrice\Auth\TwoFactorLogin;
+use Sunrice\Security\AccountGuard;
 use Sunrice\Security\SecurityLog;
 use Sunrice\Support\Branding;
 use Throwable;
@@ -47,7 +48,7 @@ class LoginController extends Controller
         return Inertia::render('Auth/Login');
     }
 
-    public function store(Request $request, TwoFactorLogin $twoFactor, LoginThrottle $throttle, SecurityLog $security): RedirectResponse
+    public function store(Request $request, TwoFactorLogin $twoFactor, LoginThrottle $throttle, SecurityLog $security, AccountGuard $accounts): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
@@ -89,10 +90,25 @@ class LoginController extends Controller
             ]);
         }
 
+        // Locked by an administrator: the right password isn't enough.
+        $user = $guard->getLastAttempted();
+        if ($accounts->isLocked($user)) {
+            if ($guard->check()) {
+                $guard->logout();
+            }
+            $security->record('login blocked', $user instanceof Model ? $user : null, $credentials['email'], [
+                'email' => $credentials['email'],
+                'note' => 'the account is locked by an administrator',
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => __('This account is locked. Ask an administrator to unlock it.'),
+            ]);
+        }
+
         $throttle->succeeded($credentials['email'], $ip);
 
         if (TwoFactorLogin::enabled()) {
-            $user = $guard->getLastAttempted();
             if (($seconds = $twoFactor->lockedFor($user)) > 0) {
                 $security->record('login blocked', $user instanceof Model ? $user : null, $credentials['email'], [
                     'email' => $credentials['email'],

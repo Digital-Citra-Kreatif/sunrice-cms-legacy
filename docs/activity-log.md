@@ -66,6 +66,8 @@ break-in, including attempts by people who aren't signed in yet:
 | `token created` | A new AI access token. |
 | `many pages refused` | One person was refused many admin pages in a short time. |
 | `alert sent` | A [security alert](security.md) was emailed. |
+| `signed out everywhere`, `tokens revoked` | An administrator ended an account's sessions or deleted its AI tokens (Users → a user → Security). |
+| `account locked by admin`, `account unlocked` | An administrator locked or unlocked an account (or `sunrice:unlock`). |
 
 **Details** shows the reason and the IP; the browser's user agent is kept
 in the line's properties. They also drive the email alerts: see

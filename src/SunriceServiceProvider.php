@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -52,6 +53,7 @@ use Sunrice\Policies\RolePolicy;
 use Sunrice\Policies\TaxonomyPolicy;
 use Sunrice\Policies\TermPolicy;
 use Sunrice\Policies\UserPolicy;
+use Sunrice\Security\AccountGuard;
 use Sunrice\Security\SecurityAlerts;
 use Sunrice\Support\CoreTranslations;
 use Sunrice\Support\SiteSettings;
@@ -376,6 +378,7 @@ class SunriceServiceProvider extends PackageServiceProvider
             Console\TranslateCommand::class,
             Console\SeedRolesCommand::class,
             Console\TwoFactorCommand::class,
+            Console\UnlockAccountCommand::class,
             Console\OrphansCommand::class,
             Console\McpTokenCommand::class,
             Console\DemoContentCommand::class,
@@ -414,6 +417,14 @@ class SunriceServiceProvider extends PackageServiceProvider
         // from bursts of removals and pruning in the activity log.
         Event::listen(Events\SecurityEventRecorded::class, [SecurityAlerts::class, 'handle']);
         ActivityLog::created(fn (ActivityLog $line) => $this->app->make(SecurityAlerts::class)->activity($line));
+
+        // When each session logged in, so "sign out everywhere" can end
+        // the ones started before it (EnsureAccountActive).
+        Event::listen(Login::class, function (): void {
+            if (request()->hasSession()) {
+                request()->session()->put(AccountGuard::LOGIN_AT, now()->getTimestamp());
+            }
+        });
     }
 
     protected function registerSchedule(): void

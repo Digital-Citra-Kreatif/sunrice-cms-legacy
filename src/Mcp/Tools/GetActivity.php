@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Sunrice\Models\ActivityLog;
 
 #[IsReadOnly]
-#[Description('Read the activity log: who created, changed or deleted what, newest first. Each line has the date, user, source (admin, ai = an AI agent with its access token\'s name in "via", system = console/queue), action, type, name and the fields that changed. Filter with since_days, source, action, type, user (name or email), mine (only changes made with your access token) and search. Use it to answer "what changed recently?" or "what did you do?". Needs the "View the activity log" permission.')]
+#[Description('Read the activity log: who created, changed or deleted what, newest first. Each line has the date, user, source (admin, ai = an AI agent with its access token\'s name in "via", system = console/queue, security = logins, failed and blocked logins, locked accounts, password resets, alerts sent…, with the IP), action, type, name and the fields that changed. Filter with since_days, source, action, type, user (name or email), mine (only changes made with your access token) and search. Use it to answer "what changed recently?", "what did you do?" or "any suspicious logins?". Needs the "View the activity log" permission.')]
 class GetActivity extends SunriceTool
 {
     protected string $name = 'get_activity';
@@ -24,7 +24,7 @@ class GetActivity extends SunriceTool
         $this->authorize('sunrice.activity.view');
         $args = $request->validate([
             'since_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'source' => ['nullable', 'in:admin,ai,system'],
+            'source' => ['nullable', 'in:admin,ai,system,security'],
             'action' => ['nullable', 'string', 'max:30'],
             'type' => ['nullable', 'string', 'max:40'],
             'user' => ['nullable', 'string', 'max:255'],
@@ -71,6 +71,7 @@ class GetActivity extends SunriceTool
                 'name' => $line->subject_label,
                 'changes' => $line->properties['changes'] ?? null,
                 'note' => $line->properties['note'] ?? null,
+                'ip' => $line->source === 'security' ? $line->ip_address : null,
             ], fn ($value) => $value !== null))->all(),
         ]);
     }
@@ -88,8 +89,8 @@ class GetActivity extends SunriceTool
     {
         return [
             'since_days' => $schema->integer()->description('Only the last N days.'),
-            'source' => $schema->string()->enum(['admin', 'ai', 'system'])->description('admin, ai (AI agents) or system.'),
-            'action' => $schema->string()->description('created, updated, published, unpublished, trashed, restored, deleted, reordered, pruned…'),
+            'source' => $schema->string()->enum(['admin', 'ai', 'system', 'security'])->description('admin, ai (AI agents), system, or security (logins, lockouts, alerts…).'),
+            'action' => $schema->string()->description('created, updated, published, unpublished, trashed, restored, deleted, reordered, pruned… Security: logged in, login failed, login blocked, account locked, alert sent…'),
             'type' => $schema->string()->description('entry, term, collection, taxonomy, blueprint, fieldset, form, global set, menu, asset, user, role, setting…'),
             'user' => $schema->string()->description('A user\'s email or name.'),
             'mine' => $schema->boolean()->description('Only changes made with your access token.'),
