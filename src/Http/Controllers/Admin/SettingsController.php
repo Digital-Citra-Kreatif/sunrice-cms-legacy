@@ -44,15 +44,26 @@ class SettingsController extends Controller
             ],
             'timezones' => timezone_identifiers_list(),
             'mainLocked' => EntryTranslation::query()->exists(),
-            'brandLogo' => ($logo = is_numeric(config('sunrice.branding.logo')) ? Asset::query()->find((int) config('sunrice.branding.logo')) : null) === null
-                ? null
-                : ['id' => $logo->id, 'url' => $logo->url(), 'filename' => $logo->filename],
+            'brandLogo' => static::pickedAsset(config('sunrice.branding.logo')),
+            'loginImage' => static::pickedAsset(config('sunrice.branding.login.image')),
             'mail' => static::mailInfo(),
             // Settings → Comments: who gets the new-comment emails.
             'roles' => Role::query()->orderBy('name')->pluck('name'),
             'captchaConfigured' => Captcha::configured(),
             'fonts' => collect(Branding::FONTS)->map(fn (array $font, string $key) => ['value' => $key, 'label' => $font[0]])->values(),
         ]);
+    }
+
+    /**
+     * An image chosen in the settings, for its preview.
+     *
+     * @return array{id: int, url: string, filename: string}|null
+     */
+    protected static function pickedAsset(mixed $id): ?array
+    {
+        $asset = is_numeric($id) ? Asset::query()->find((int) $id) : null;
+
+        return $asset === null ? null : ['id' => $asset->id, 'url' => $asset->url(), 'filename' => $asset->filename];
     }
 
     public function update(Request $request, SaveSiteSettings $save): RedirectResponse

@@ -47,6 +47,15 @@ class SaveSiteSettings
             'branding.logo' => ['nullable', 'integer', Rule::exists('sunrice_assets', 'id')],
             'branding.font' => ['nullable', Rule::in(array_keys(Branding::FONTS))],
             'branding.color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'branding.login' => ['array'],
+            'branding.login.layout' => ['nullable', Rule::in(Branding::LOGIN_LAYOUTS)],
+            'branding.login.eyebrow' => ['nullable', 'string', 'max:60'],
+            'branding.login.headline' => ['nullable', 'string', 'max:120'],
+            'branding.login.text' => ['nullable', 'string', 'max:300'],
+            'branding.login.footer' => ['nullable', 'string', 'max:120'],
+            'branding.login.image' => ['nullable', 'integer', Rule::exists('sunrice_assets', 'id')],
+            'branding.login.title' => ['nullable', 'string', 'max:80'],
+            'branding.login.intro' => ['nullable', 'string', 'max:200'],
             'code' => ['array'],
             'code.head' => ['nullable', 'string', 'max:20000'],
             'code.body_start' => ['nullable', 'string', 'max:20000'],
@@ -86,6 +95,10 @@ class SaveSiteSettings
                 'logo' => $validated['branding']['logo'] ?? null,
                 'font' => $validated['branding']['font'] ?? 'instrument-sans',
                 'color' => isset($validated['branding']['color']) ? strtolower($validated['branding']['color']) : null,
+                // Kept as they are when not sent (e.g. an older admin page).
+                'login' => array_key_exists('login', (array) ($input['branding'] ?? []))
+                    ? static::login((array) ($validated['branding']['login'] ?? []))
+                    : (array) (SiteSettings::current()['branding']['login'] ?? []),
             ],
             'code' => [
                 'head' => $validated['code']['head'] ?? null,
@@ -100,6 +113,29 @@ class SaveSiteSettings
         ]);
 
         Setting::set('homepage_entry_id', $validated['homepage_entry_id'] ?? null);
+    }
+
+    /**
+     * Login page texts: trimmed, and empty ones stored as null so the
+     * built-in wording shows.
+     *
+     * @param  array<string, mixed>  $login
+     * @return array<string, mixed>
+     */
+    protected static function login(array $login): array
+    {
+        $text = fn (string $key) => trim((string) ($login[$key] ?? '')) ?: null;
+
+        return [
+            'layout' => $login['layout'] ?? 'split',
+            'eyebrow' => $text('eyebrow'),
+            'headline' => $text('headline'),
+            'text' => $text('text'),
+            'footer' => $text('footer'),
+            'image' => $login['image'] ?? null,
+            'title' => $text('title'),
+            'intro' => $text('intro'),
+        ];
     }
 
     /** @return array<string, mixed> */

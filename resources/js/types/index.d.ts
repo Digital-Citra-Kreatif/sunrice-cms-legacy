@@ -30,8 +30,21 @@ export interface Branding {
     logo: string | null;
     font: string;
     color: string | null;
-    /** Still named Sunrice (shows "Powered by"). */
+    /** Still named Sunrice (adds the "." to the name). */
     is_default: boolean;
+    /** Login screen (Settings → Branding → Login page); empty texts already hold the built-in wording. */
+    login: LoginBranding;
+}
+
+export interface LoginBranding {
+    layout: 'split' | 'centered';
+    eyebrow: string;
+    headline: string;
+    text: string;
+    footer: string;
+    image: string | null;
+    title: string;
+    intro: string;
 }
 
 export interface SettingsTab {

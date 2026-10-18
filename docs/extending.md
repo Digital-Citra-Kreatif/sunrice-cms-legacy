@@ -196,3 +196,33 @@ They are loaded on every admin page, after Sunrice's own assets. Use them
 for custom field controls or small style changes. To change the admin's
 name, logo, font and accent color, use **Settings → Branding**; no CSS is
 needed for that.
+
+## Your own login screen
+
+**Settings → Branding → Login page** changes the login screen's layout,
+wording and side image without code. To replace the screen entirely,
+publish the starter template:
+
+```bash
+php artisan vendor:publish --tag=sunrice-login
+```
+
+It's copied to `resources/views/vendor/sunrice/auth/login.blade.php`, and
+Sunrice shows it instead of its built-in login screen for as long as the
+file exists (delete it to go back). It is plain Blade with its own HTML
+and CSS, so use your site's stylesheet, fonts and markup as you like. It
+receives:
+
+| Variable | Contents |
+| --- | --- |
+| `$branding` | `name`, `tagline`, `logo` (URL or null), `color` (`#rrggbb` or null), `font`, and `login`: `layout`, `eyebrow`, `headline`, `text`, `footer`, `image` (URL or null), `title`, `intro` — the Login page settings, with the built-in wording for empty ones |
+| `$action` | The URL the form posts to |
+| `$forgotPasswordUrl` | The "Forgot password?" page |
+| `$status`, `$error` | One-off messages, e.g. after a password reset |
+| `$errors` | Validation errors: wrong password, too many attempts… |
+
+Keep `@csrf` and the field names `email`, `password` and `remember`; the
+login logic (throttling, two-factor codes, the redirect afterwards) stays
+Sunrice's. Only the login screen is replaced: the forgot-password, reset
+and two-factor screens keep the built-in design, with the Login page
+settings.
