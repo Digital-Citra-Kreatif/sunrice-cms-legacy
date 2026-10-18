@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
 use Spatie\ResponseCache\CacheProfiles\CacheAllSuccessfulGetRequests;
 use Spatie\ResponseCache\Facades\ResponseCache;
 use Spatie\ResponseCache\Middlewares\CacheResponse;
@@ -13,6 +14,7 @@ use Sunrice\Cache\FullPageCacheProfile;
 use Sunrice\Facades\Sunrice;
 use Sunrice\Frontend\RouteMatcher;
 use Sunrice\Frontend\TemplateContext;
+use Sunrice\Models\Entry;
 
 use function Pest\Laravel\get;
 
@@ -43,6 +45,19 @@ it('asks every hook with the rendered page', function () {
     // Outside a Sunrice page there is no page context.
     expect(Sunrice::shouldCachePage(Request::create('/elsewhere')))->toBeTrue()
         ->and($seen)->toBe([['about', 'entry'], ['elsewhere', null]]);
+});
+
+it('never caches signed previews or drafts shown to editors', function () {
+    $entry = Entry::query()->firstOrFail();
+    $url = URL::temporarySignedRoute('sunrice.frontend.preview', now()->addMinutes(30), ['entry' => $entry->id, 'locale' => 'id']);
+
+    get($url)->assertOk();
+    expect(request()->attributes->get('sunrice.preview'))->toBeTrue()
+        ->and(Sunrice::shouldCachePage(request()))->toBeFalse();
+
+    $draft = Request::create('/draft');
+    $draft->attributes->set('sunrice.draft', true);
+    expect(Sunrice::shouldCachePage($draft))->toBeFalse();
 });
 
 it('caches only what the default profile and every hook allow', function () {

@@ -128,7 +128,9 @@ it('keeps user managers away from super admins', function () {
 it('saves role permissions that have not been synced yet and flashes', function () {
     $collection = createCollection('news');
     $role = Role::findOrCreate('writer', 'web');
-    userWith(['sunrice.roles.view', 'sunrice.roles.edit']);
+    // A super admin: only they can grant a permission nobody holds yet.
+    app(SyncPermissions::class)->handle();
+    actingAsSuperAdmin();
     // A collection created without a permission sync still shows up in the editor.
     Permission::query()->where('name', "sunrice.entries.{$collection->id}.translate")->delete();
 

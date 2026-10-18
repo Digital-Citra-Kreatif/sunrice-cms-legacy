@@ -179,6 +179,11 @@ it('keeps template writing and commands to those allowed', function () {
         ->and(mcpResult(SunriceServer::actingAs($editor)->tool(Tools\RunCommand::class, ['command' => 'cache:clear'])))->toHaveKey('error')
         ->and(mcpResult(SunriceServer::actingAs($editor)->tool(Tools\CreateEntry::class, ['collection' => 'pages', 'title' => 'Nope'])))->toHaveKey('error');
 
+    // A form's settings (who gets notified…) only for those who may see the form.
+    Form::query()->create(['handle' => 'contact', 'title' => 'Contact', 'fields' => [], 'settings' => ['notify_emails' => 'boss@example.com']]);
+    expect(mcpResult(SunriceServer::actingAs($editor)->tool(Tools\GetForm::class, ['handle' => 'contact'])))->toHaveKey('error')
+        ->and(mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\GetForm::class, ['handle' => 'contact']))['settings']['notify_emails'])->toBe('boss@example.com');
+
     expect(mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\RunCommand::class, ['command' => 'migrate:fresh']))['error'])->toContain('allowed commands');
     expect(mcpResult(SunriceServer::actingAs($this->admin)->tool(Tools\RunCommand::class, ['command' => 'view:clear']))['exit_code'])->toBe(0);
 });

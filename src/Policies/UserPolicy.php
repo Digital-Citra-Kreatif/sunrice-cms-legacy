@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sunrice\Policies;
 
+use Sunrice\Permissions\PermissionRank;
+
 /**
  * Users need sunrice.users.<action>. Super admins can only be edited or
  * deleted by another super admin (who passes Gate::before), so a user
@@ -26,16 +28,27 @@ class UserPolicy
         return $user->can('sunrice.users.create');
     }
 
+    /**
+     * Their own account (name, email, password; never their roles), or
+     * someone strictly below them (PermissionRank).
+     */
     public function update(mixed $user, mixed $model): bool
     {
-        return $user->can('sunrice.users.edit') && ! static::isSuperAdmin($model);
+        return $user->can('sunrice.users.edit') && ! static::isSuperAdmin($model)
+            && (static::isSelf($user, $model) || PermissionRank::userBelow($model, $user));
     }
 
     public function delete(mixed $user, mixed $model): bool
     {
         return $user->can('sunrice.users.delete')
             && ! static::isSuperAdmin($model)
-            && $model->getAuthIdentifier() !== $user->getAuthIdentifier();
+            && ! static::isSelf($user, $model)
+            && PermissionRank::userBelow($model, $user);
+    }
+
+    public static function isSelf(mixed $user, mixed $model): bool
+    {
+        return (string) $model->getAuthIdentifier() === (string) $user->getAuthIdentifier();
     }
 
     /**

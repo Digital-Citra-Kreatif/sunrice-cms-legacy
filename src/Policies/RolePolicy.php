@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Policies;
 
 use Spatie\Permission\Models\Role;
+use Sunrice\Permissions\PermissionRank;
 
 class RolePolicy
 {
@@ -26,6 +27,7 @@ class RolePolicy
     /**
      * The super-admin role bypasses every check by name, so it can't be
      * renamed or edited (only another super admin passes Gate::before).
+     * Other roles only by someone they're strictly below (PermissionRank).
      */
     public function update(mixed $user, Role $role): bool
     {
@@ -33,7 +35,7 @@ class RolePolicy
             return false;
         }
 
-        return $user->can('sunrice.roles.edit');
+        return $user->can('sunrice.roles.edit') && PermissionRank::roleBelow($role, $user);
     }
 
     /**
@@ -46,6 +48,6 @@ class RolePolicy
             return false;
         }
 
-        return $user->can('sunrice.roles.delete');
+        return $user->can('sunrice.roles.delete') && PermissionRank::roleBelow($role, $user);
     }
 }

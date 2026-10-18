@@ -309,6 +309,11 @@ class Sunrice
      */
     public function shouldCachePage(Request $request): bool
     {
+        // Signed previews and drafts shown to editors are never cached: a cached
+        // copy would be served before the link's signature (and expiry) is checked.
+        if ($request->attributes->get('sunrice.preview') === true || $request->attributes->get('sunrice.draft') === true) {
+            return false;
+        }
         $page = $request->attributes->get('sunrice.page');
         $page = $page instanceof TemplateContext ? $page : null;
         foreach ($this->pageCacheHooks as $decide) {

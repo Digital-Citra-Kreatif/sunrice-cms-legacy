@@ -21,8 +21,11 @@ class SafeSvg
     /** Elements that run script or embed other documents. */
     protected const BLOCKED_ELEMENTS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'listener'];
 
-    /** Attributes holding a URL (or a value animated into one). */
-    protected const URL_ATTRIBUTES = ['href', 'xlink:href', 'src', 'from', 'to', 'values', 'by', 'action', 'formaction'];
+    /**
+     * Attributes holding a URL (or a value animated into one), by local
+     * name: `xlink:href` is `href` in the XLink namespace, under any prefix.
+     */
+    protected const URL_ATTRIBUTES = ['href', 'src', 'from', 'to', 'values', 'by', 'action', 'formaction'];
 
     public static function isSafe(string $svg): bool
     {
@@ -50,9 +53,9 @@ class SafeSvg
         }
 
         foreach ($xpath->query('//@*') ?: [] as $attribute) {
-            $name = strtolower($attribute->nodeName);
+            $name = strtolower((string) $attribute->localName);
             $value = (string) $attribute->nodeValue;
-            if (str_starts_with(strtolower((string) $attribute->localName), 'on')) {
+            if (str_starts_with($name, 'on')) {
                 return false; // event handlers: onload, onclick…
             }
             if (in_array($name, static::URL_ATTRIBUTES, true) && static::isScriptUrl($value)) {

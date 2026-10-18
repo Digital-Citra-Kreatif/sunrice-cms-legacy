@@ -16,7 +16,8 @@ import type { SharedProps } from '@/types';
 
 interface Props {
     user: (DeletableUser & { roles: string[]; is_self: boolean }) | null;
-    roles: { id: number; name: string }[];
+    /** assignable: strictly below the current user (only those can be given or taken away). */
+    roles: { id: number; name: string; assignable?: boolean }[];
     others?: DeletableUser[];
 }
 
@@ -112,15 +113,23 @@ export default function UserEdit({ user, roles, others = [] }: Props) {
             </CollapsibleCard>
 
             <CollapsibleCard title="Roles" description="What this user can see and do in the admin." storageKey="user:roles" contentClassName="flex flex-col gap-2">
-                {roles.map((r) => (
-                    <label key={r.id} className="flex items-center gap-2 text-sm">
-                        <Checkbox
-                            checked={form.data.roles.includes(r.name)}
-                            onCheckedChange={(c) => form.setData('roles', c ? [...form.data.roles, r.name] : form.data.roles.filter((n) => n !== r.name))}
-                        />
-                        {r.name}
-                    </label>
-                ))}
+                {user?.is_self && <p className="text-sm text-muted-foreground">You can't change your own roles.</p>}
+                {roles.map((r) => {
+                    const locked = user?.is_self === true || r.assignable === false;
+                    return (
+                        <label key={r.id} className="flex items-center gap-2 text-sm" title={locked && !user?.is_self ? 'This role has access you don\'t have.' : undefined}>
+                            <Checkbox
+                                checked={form.data.roles.includes(r.name)}
+                                disabled={locked}
+                                onCheckedChange={(c) => form.setData('roles', c ? [...form.data.roles, r.name] : form.data.roles.filter((n) => n !== r.name))}
+                            />
+                            <span className={locked ? 'text-muted-foreground' : undefined}>{r.name}</span>
+                        </label>
+                    );
+                })}
+                {!user?.is_self && roles.some((r) => r.assignable === false) && (
+                    <p className="text-xs text-muted-foreground">Greyed-out roles have access you don't have, so you can't give or remove them.</p>
+                )}
                 {roles.length === 0 && <p className="text-sm text-muted-foreground">No roles yet.</p>}
                 <InputError message={rolesError} />
             </CollapsibleCard>

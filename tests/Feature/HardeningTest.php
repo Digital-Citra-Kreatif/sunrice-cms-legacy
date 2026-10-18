@@ -63,6 +63,7 @@ it('refuses SVGs that could run script', function (string $svg) {
     'script' => '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
     'event handler' => '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
     'javascript link' => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href=" java&#x09;script:alert(1)"><text>x</text></a></svg>',
+    'javascript link, other prefix' => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:q="http://www.w3.org/1999/xlink"><a q:href="javascript:alert(1)"><text>x</text></a></svg>',
     'animated href' => '<svg xmlns="http://www.w3.org/2000/svg"><a><set attributeName="href" to="javascript:alert(1)"/><text>x</text></a></svg>',
     'foreignObject' => '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><iframe xmlns="http://www.w3.org/1999/xhtml" src="x"/></foreignObject></svg>',
     'entity' => '<!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg">&x;</svg>',
