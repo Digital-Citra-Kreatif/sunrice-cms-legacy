@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\URL;
 use Sunrice\Models\Comment;
 
 /**
- * To a commenter who ticked "Notify me of replies", when a reply to
+ * To a commenter who ticked "Email me when someone replies", when a reply to
  * their comment goes live. Written in the language they commented in,
  * with a signed link to stop these emails. Queued.
  */

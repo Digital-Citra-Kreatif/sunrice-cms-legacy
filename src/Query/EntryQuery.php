@@ -440,7 +440,7 @@ class EntryQuery
 
     /**
      * Without an explicit orderBy(), use the collection's default order
-     * (Structure → Collections → Order).
+     * (Manage → Collections → Order).
      */
     protected function applyDefaultOrder(): void
     {
