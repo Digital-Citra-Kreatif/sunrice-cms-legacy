@@ -55,6 +55,7 @@ class LoginThrottle
                 Log::warning('Sunrice: admin login locked after too many wrong passwords', ['scope' => $scope, 'email' => $email, 'ip' => $ip, 'seconds' => $decay]);
                 $security->record($scope === 'account' ? 'account locked' : 'login blocked', $account, $email, [
                     'email' => $email,
+                    'scope' => $scope,
                     'note' => match ($scope) {
                         'account' => "too many wrong passwords from any IP; locked for {$decay} seconds",
                         'ip' => "this IP tried too many accounts; blocked for {$decay} seconds",

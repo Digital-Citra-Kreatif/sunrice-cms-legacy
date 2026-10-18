@@ -63,6 +63,11 @@ class SaveSiteSettings
             'code.body_end' => ['nullable', 'string', 'max:20000'],
             'security' => ['array'],
             'security.two_factor' => ['boolean'],
+            'security.alerts' => ['boolean'],
+            'security.alert_roles' => ['array'],
+            'security.alert_roles.*' => ['string', Rule::exists((string) config('permission.table_names.roles', 'roles'), 'name')],
+            'security.alert_emails' => ['array', 'max:20'],
+            'security.alert_emails.*' => ['email', 'max:255'],
         ], [
             'locales.*.regex' => 'Use a language code such as "en", "id" or "pt-BR".',
             'locales.available.*.regex' => 'Use a language code such as "en", "id" or "pt-BR".',
@@ -113,6 +118,16 @@ class SaveSiteSettings
             ],
             'security' => [
                 'two_factor' => (bool) ($validated['security']['two_factor'] ?? false),
+                // Kept as they are when not sent (e.g. an older admin page).
+                ...(array_key_exists('alerts', (array) ($input['security'] ?? [])) ? [
+                    'alerts' => (bool) $validated['security']['alerts'],
+                    'alert_roles' => array_values(array_unique((array) ($validated['security']['alert_roles'] ?? []))),
+                    'alert_emails' => array_values(array_unique(array_map(fn ($email) => mb_strtolower(trim((string) $email)), (array) ($validated['security']['alert_emails'] ?? [])))),
+                ] : [
+                    'alerts' => (bool) config('sunrice.security.alerts.enabled', true),
+                    'alert_roles' => (array) config('sunrice.security.alerts.roles', []),
+                    'alert_emails' => (array) config('sunrice.security.alerts.emails', []),
+                ]),
             ],
             // Kept as they are when not sent (e.g. an older admin page).
             'comments' => array_key_exists('comments', $input) ? static::comments((array) ($validated['comments'] ?? [])) : (array) (SiteSettings::current()['comments'] ?? []),

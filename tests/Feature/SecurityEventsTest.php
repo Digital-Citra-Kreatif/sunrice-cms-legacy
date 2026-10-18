@@ -33,10 +33,10 @@ use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\put;
 
-/** The security lines, oldest first. */
+/** The security lines, oldest first (alerts have their own tests). */
 function securityLines(): array
 {
-    return ActivityLog::query()->where('source', SecurityLog::SOURCE)->orderBy('id')->get()->all();
+    return ActivityLog::query()->where('source', SecurityLog::SOURCE)->where('action', '!=', 'alert sent')->orderBy('id')->get()->all();
 }
 
 function securityActions(): array

@@ -18,6 +18,7 @@ use Sunrice\Activity\ActivityLogger;
 use Sunrice\Permissions\PermissionRank;
 use Sunrice\Permissions\PermissionRegistry;
 use Sunrice\Policies\UserPolicy;
+use Sunrice\Security\SecurityLog;
 
 class RolesController extends Controller
 {
@@ -70,6 +71,7 @@ class RolesController extends Controller
         }
         $role->syncPermissions($validated['permissions'] ?? []);
         app(ActivityLogger::class)->record('updated', $role, ['changes' => ['permissions']]);
+        static::recordPermissionChange($role, [], $validated['permissions'] ?? []);
 
         return redirect()->route('sunrice.admin.roles.edit', $role)->with('success', "Role \"{$role->name}\" created.");
     }
@@ -129,8 +131,10 @@ class RolesController extends Controller
             // taxonomies), so restoring one keeps this role's access.
             $before = $role->permissions->pluck('name')->sort()->values()->all();
             $role->syncPermissions(array_values(array_unique([...$validated['permissions'], ...$hidden])));
-            if ($role->refresh()->permissions->pluck('name')->sort()->values()->all() !== $before) {
+            $after = $role->refresh()->permissions->pluck('name')->sort()->values()->all();
+            if ($after !== $before) {
                 app(ActivityLogger::class)->record('updated', $role, ['changes' => ['permissions']]);
+                static::recordPermissionChange($role, $before, $after);
             }
         }
 
@@ -176,5 +180,30 @@ class RolesController extends Controller
         $role->delete();
 
         return redirect()->route('sunrice.admin.roles.index')->with('success', 'Role deleted.');
+    }
+
+    /**
+     * A security event for permissions given to or taken from a role.
+     *
+     * @param  array<int, string>  $before
+     * @param  array<int, string>  $after
+     */
+    protected static function recordPermissionChange(Role $role, array $before, array $after): void
+    {
+        $added = array_values(array_diff($after, $before));
+        $removed = array_values(array_diff($before, $after));
+        if ($added === [] && $removed === []) {
+            return;
+        }
+
+        app(SecurityLog::class)->record('permissions changed', null, "Role “{$role->name}”", [
+            'role' => $role->name,
+            'added' => $added,
+            'removed' => $removed,
+            'note' => implode('; ', array_filter([
+                $added === [] ? null : count($added).' added',
+                $removed === [] ? null : count($removed).' removed',
+            ])),
+        ]);
     }
 }

@@ -120,6 +120,25 @@ Di kartu **Security**, aktifkan **Two-factor login with an emailed code** agar l
 > [!TECHNICAL]
 > Jika semua orang terkunci, developer dapat menonaktifkannya di server dengan `php artisan sunrice:two-factor off`. Fitur ini juga dapat diatur dengan `SUNRICE_TWO_FACTOR=true`. Lihat [Two-factor login](docs:mail.md#two-factor-login).
 
+### Peringatan keamanan
+
+Jika **Email security alerts** aktif (bawaannya aktif), {panel} langsung mengirim email kepada Anda saat terjadi sesuatu yang bisa berarti ada yang mencoba membobol masuk. Misalnya: akun terkunci setelah banyak kata sandi salah, administrator login dari tempat baru, seseorang diberi kewenangan admin, login dua langkah dimatikan, unggahan file berbahaya, atau banyak hal dihapus sekaligus.
+
+1. Biarkan **Email security alerts** tetap aktif.
+2. Di **Roles**, centang siapa yang menerima peringatan. Jika tidak ada yang dicentang, super admin dan semua orang yang dapat mengubah pengaturan akan menerimanya.
+3. Di **Also send to**, tambahkan alamat lain jika perlu, misalnya petugas IT Anda.
+4. Klik **Save settings**.
+
+Tidak ada yang perlu dijadwalkan: setiap pemeriksaan berjalan saat sesuatu terjadi, dan emailnya menyusul dalam hitungan saat. Peringatan yang sama dikirim paling banyak sekali per jam, sehingga serangan tidak membanjiri kotak masuk Anda.
+
+Setiap orang juga menerima email "Was this you?" sendiri saat akunnya login dari tempat baru atau terkunci. Semua peristiwa di balik peringatan tercantum di [Log aktivitas](activity-log.md) dengan Source **Security**.
+
+> [!TIP]
+> Saat peringatan datang, buka log aktivitas, atur **Source** ke **Security**, dan lihat apa yang terjadi di sekitar waktu itu. Jika sebuah login bukan dilakukan orang tersebut, ganti kata sandinya.
+
+> [!TECHNICAL]
+> Peringatan dikirim sebagai email dalam antrean (queue), jadi memerlukan email yang berfungsi dan queue worker. Batasnya (berapa banyak penghapusan atau ekspor yang dianggap "banyak", jeda antar peringatan, jumlah hari untuk akun yang tidak aktif) ada di `config/sunrice.php` pada `security.alerts`. Lihat [Security monitoring](docs:security.md).
+
 ## Komentar
 
 Kartu **Comments** mengatur komentar pada koleksi yang mengizinkannya: apakah komentar baru menunggu persetujuan, siapa yang boleh berkomentar, captcha, batas jumlah komentar, kapan komentar ditutup, berapa tingkat balasan yang ditampilkan, dan siapa yang menerima email tentang komentar baru. Setiap pilihan dijelaskan di [Komentar](comments.md).

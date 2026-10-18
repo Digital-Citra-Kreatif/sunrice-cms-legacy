@@ -120,6 +120,25 @@ Switch on **Two-factor login with an emailed code** to make logins safer: after 
 > [!TECHNICAL]
 > If everyone is locked out, a developer can turn it off on the server with `php artisan sunrice:two-factor off`. It can also be set with `SUNRICE_TWO_FACTOR=true`. See [Two-factor login](docs:mail.md#two-factor-login).
 
+### Security alerts
+
+With **Email security alerts** on (it is by default), {panel} emails you as soon as something happens that may mean someone is breaking in. For example: an account locked after many wrong passwords, an administrator logging in from a new place, someone given admin powers, two-factor login turned off, a dangerous file upload, or many things deleted at once.
+
+1. Leave **Email security alerts** switched on.
+2. Under **Roles**, tick who should get the alerts. With none ticked, super admins and everyone who can edit settings get them.
+3. Under **Also send to**, add other addresses if you like, such as your IT person.
+4. Click **Save settings**.
+
+There is nothing to schedule: each check runs the moment something happens, and the email follows within moments. The same alert is sent at most once an hour, so an attack doesn't flood your inbox.
+
+People also get their own "Was this you?" email when their account logs in from a new place or gets locked. All events behind the alerts are listed in the [Activity log](activity-log.md) under the **Security** source.
+
+> [!TIP]
+> When an alert arrives, open the activity log, set **Source** to **Security** and look at what happened around that time. If a login wasn't the person, change their password.
+
+> [!TECHNICAL]
+> Alerts are queued emails, so they need working email and a queue worker. The limits (how many deletes or exports count as "many", the cooldown, the days for a dormant account) are in `config/sunrice.php` under `security.alerts`. See [Security monitoring](docs:security.md).
+
 ## Comments
 
 The **Comments** card controls comments on collections that allow them: whether new comments wait for approval, who may comment, a captcha, a rate limit, when comments close, how many reply levels are shown, and who gets an email about new comments. Each option is explained in [Comments](comments.md).

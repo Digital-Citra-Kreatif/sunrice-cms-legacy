@@ -381,6 +381,24 @@ return [
 
     'security' => [
         'log_channel' => env('SUNRICE_SECURITY_LOG_CHANNEL'),
+        // Email alerts for events that may mean a break-in (Settings →
+        // Security). Recipients: users with the roles listed (none: super
+        // admins and everyone who can edit settings) plus the emails.
+        'alerts' => [
+            'enabled' => (bool) env('SUNRICE_SECURITY_ALERTS', true),
+            'roles' => [],
+            'emails' => [],
+            // The same alert (rule and account) is sent at most this often.
+            'cooldown_minutes' => 60,
+            // A login after this many days without one.
+            'dormant_days' => 90,
+            // Deletes, trashes and unpublishes by one person or AI agent in 10 minutes.
+            'mass_actions' => 20,
+            // CSV exports by one person in an hour.
+            'exports' => 5,
+            // Pages refused (403) to one person in 10 minutes.
+            'forbidden' => 15,
+        ],
     ],
 
     /*

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Models\ApiToken;
+use Sunrice\Security\SecurityLog;
 
 /**
  * AI access: the signed-in user's access tokens for AI agents (MCP),
@@ -44,6 +45,7 @@ class AiAccessController extends Controller
         $validated = $request->validate(['name' => ['required', 'string', 'max:100']]);
 
         [, $plain] = ApiToken::issue($request->user()->getAuthIdentifier(), $validated['name']);
+        app(SecurityLog::class)->record('token created', $request->user(), "AI token “{$validated['name']}”", ['token' => $validated['name']]);
 
         return back()->with('sunrice_new_token', $plain)->with('success', 'Token created. Copy it now: it won\'t be shown again.');
     }

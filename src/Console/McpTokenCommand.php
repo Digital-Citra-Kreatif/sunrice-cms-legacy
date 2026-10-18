@@ -7,6 +7,7 @@ namespace Sunrice\Console;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Sunrice\Models\ApiToken;
+use Sunrice\Security\SecurityLog;
 
 /**
  * sunrice:mcp-token — creates (or lists / revokes) a user's access token
@@ -52,6 +53,7 @@ class McpTokenCommand extends Command
         }
 
         [, $plain] = ApiToken::issue($user->getKey(), (string) $this->option('name'));
+        app(SecurityLog::class)->record('token created', $user, "AI token “{$this->option('name')}”", ['token' => (string) $this->option('name'), 'note' => 'with php artisan sunrice:mcp-token']);
 
         $this->components->info('Token created. It is shown only once:');
         $this->line($plain);

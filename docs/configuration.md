@@ -59,6 +59,7 @@ The main language can only be changed before any content exists.
 | `sunrice.activity.enabled` | `env('SUNRICE_ACTIVITY_LOG', true)` | Record who created, changed or deleted what. See [Activity log](activity-log.md). |
 | `sunrice.activity.prune_days` | `180` | What `sunrice:prune-activity` and the admin's Prune button delete by default: entries older than this many days. |
 | `sunrice.security.log_channel` | `env('SUNRICE_SECURITY_LOG_CHANNEL')` (off) | Also write [security events](activity-log.md#security-events) (logins, failed logins, locked accounts…) to this log channel, e.g. `daily`. |
+| `sunrice.security.alerts.*` | enabled `true`, roles/emails `[]`, `cooldown_minutes` 60, `dormant_days` 90, `mass_actions` 20, `exports` 5, `forbidden` 15 | Email alerts for signs of a break-in (also in Settings → Security). `SUNRICE_SECURITY_ALERTS`. See [Security monitoring](security.md). |
 | `sunrice.super_admin_role` | `Super Admin` | Role that bypasses all permissions. |
 
 ## Security
