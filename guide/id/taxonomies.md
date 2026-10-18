@@ -17,6 +17,8 @@ Buka taksonomi dari sidebar pada grup **Taxonomies**. Daftar menampilkan **Title
 
 Gunakan kotak **Search terms…** untuk mencari term berdasarkan judul atau slug. Pada taksonomi hierarkis, filter **Parent** hanya menampilkan anak dari satu term, atau **Top level only** (hanya tingkat teratas). Pada situs multibahasa, filter **Missing language** menampilkan term yang belum memiliki versi dalam bahasa tertentu.
 
+![Filter Parent terbuka dengan All, Top level only, dan Guides, di atas daftar berisi Guides dan dua term anaknya](images/taxonomies-parent-filter.webp)
+
 ### Membuat term
 
 1. Di sidebar, pada grup **Taxonomies**, klik taksonominya.
@@ -29,7 +31,7 @@ Gunakan kotak **Search terms…** untuk mencari term berdasarkan judul atau slug
 5. Pada taksonomi hierarkis, pilih induk di kartu **Parent**, atau biarkan **None (top level)**.
 6. Klik **Create term**.
 
-![Formulir term baru dengan Title, Description, dan tombol Create term ditandai](images/taxonomies-new-term.webp)
+![Formulir term baru dengan Title, Description, kartu Parent, dan tombol Create term ditandai](images/taxonomies-new-term.webp)
 
 ### Mengubah term
 
@@ -47,6 +49,8 @@ Jika taksonomi memiliki halaman term, editor juga menampilkan kartu **SEO** (tam
 ### Menyusun term bertingkat (induk dan anak)
 
 Pada taksonomi hierarkis, buka term anak, pilih induknya di kartu **Parent**, lalu klik **Save**. Sebuah term tidak dapat ditempatkan di bawah dirinya sendiri atau di bawah salah satu anaknya.
+
+![Term Design guides dengan Guides dipilih di kartu Parent-nya, dan tombol Save ditandai](images/taxonomies-parent.webp)
 
 ### Mengurutkan term
 

@@ -18,6 +18,19 @@ class Branding
 
     public const DEFAULT_TAGLINE = 'Content workspace';
 
+    /** Login screen layouts: a side panel next to the form, or the form alone. */
+    public const LOGIN_LAYOUTS = ['split', 'centered'];
+
+    /** Built-in login wording, used for the texts left empty. */
+    public const LOGIN_DEFAULTS = [
+        'eyebrow' => 'A little space to create',
+        'headline' => "Good content.\nBeautifully managed.",
+        'text' => 'One calm workspace for your content, your team, and everything you’re ready to share.',
+        'footer' => 'Your content, in good hands.',
+        'title' => 'Log in to :name',
+        'intro' => 'Enter your email and password below to log in.',
+    ];
+
     /**
      * Fonts offered in Settings: key => [family, Bunny Fonts slug]. A null
      * slug loads nothing (the operating system's own font).
@@ -69,7 +82,11 @@ class Branding
 
     public static function logoUrl(): ?string
     {
-        $id = config('sunrice.branding.logo');
+        return self::assetUrl(config('sunrice.branding.logo'));
+    }
+
+    protected static function assetUrl(mixed $id): ?string
+    {
         if (! is_numeric($id)) {
             return null;
         }
@@ -81,7 +98,34 @@ class Branding
         }
     }
 
-    /** Whether the panel still carries the Sunrice name (shows "Powered by"). */
+    /**
+     * The login screen's layout, texts (built-in wording for empty ones)
+     * and side image URL.
+     *
+     * @return array{layout: string, eyebrow: string, headline: string, text: string, footer: string, image: string|null, title: string, intro: string}
+     */
+    public static function login(): array
+    {
+        $layout = config('sunrice.branding.login.layout');
+        $text = function (string $key): string {
+            $value = trim((string) config("sunrice.branding.login.{$key}"));
+
+            return $value !== '' ? $value : str_replace(':name', self::name(), self::LOGIN_DEFAULTS[$key]);
+        };
+
+        return [
+            'layout' => in_array($layout, self::LOGIN_LAYOUTS, true) ? $layout : 'split',
+            'eyebrow' => $text('eyebrow'),
+            'headline' => $text('headline'),
+            'text' => $text('text'),
+            'footer' => $text('footer'),
+            'image' => self::assetUrl(config('sunrice.branding.login.image')),
+            'title' => $text('title'),
+            'intro' => $text('intro'),
+        ];
+    }
+
+    /** Whether the panel still carries the Sunrice name. */
     public static function isDefault(): bool
     {
         return self::name() === self::DEFAULT_NAME;
@@ -132,7 +176,7 @@ class Branding
     /**
      * For the admin (shared Inertia prop).
      *
-     * @return array{name: string, tagline: string, logo: string|null, font: string, color: string|null, is_default: bool}
+     * @return array{name: string, tagline: string, logo: string|null, font: string, color: string|null, is_default: bool, login: array<string, string|null>}
      */
     public static function shared(): array
     {
@@ -143,6 +187,7 @@ class Branding
             'font' => self::font(),
             'color' => self::color(),
             'is_default' => self::isDefault(),
+            'login' => self::login(),
         ];
     }
 }

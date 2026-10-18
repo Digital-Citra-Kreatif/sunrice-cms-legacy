@@ -261,6 +261,8 @@ async function main() {
         for (const shot of file.shots) {
             const who = shot.as === undefined ? 'admin' : shot.as;
             const page = await (await contextFor(who)).newPage();
+            const h = helpers(page);
+            let started = false;
             try {
                 await page.setViewportSize(shot.viewport ?? VIEWPORT);
                 if (shot.colorScheme) {
@@ -268,8 +270,8 @@ async function main() {
                 }
                 await page.goto(baseUrl + shot.url);
                 await waitIdle(page);
-                const h = helpers(page);
                 if (shot.before) {
+                    started = true;
                     await shot.before(page, h);
                     await waitIdle(page);
                 }
@@ -290,6 +292,14 @@ async function main() {
                 failed++;
                 console.error(`x ${file.name}/${shot.name}: ${error.message.split('\n')[0]}`);
             } finally {
+                // Undo what `before` changed (also when the shot failed).
+                if (shot.after && started) {
+                    await h.clearMarks().catch(() => {});
+                    await shot.after(page, h).catch((error) => {
+                        failed++;
+                        console.error(`x ${file.name}/${shot.name} (after): ${error.message.split('\n')[0]}`);
+                    });
+                }
                 await page.close({ runBeforeUnload: true });
             }
         }

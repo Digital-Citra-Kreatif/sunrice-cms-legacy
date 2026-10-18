@@ -3,7 +3,24 @@ import { Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Branding, SharedProps } from '@/types';
 
-const fallback: Branding = { name: 'Sunrice', tagline: 'Content workspace', logo: null, font: 'instrument-sans', color: null, is_default: true };
+const fallback: Branding = {
+    name: 'Sunrice',
+    tagline: 'Content workspace',
+    logo: null,
+    font: 'instrument-sans',
+    color: null,
+    is_default: true,
+    login: {
+        layout: 'split',
+        eyebrow: 'A little space to create',
+        headline: 'Good content.\nBeautifully managed.',
+        text: 'One calm workspace for your content, your team, and everything you’re ready to share.',
+        footer: 'Your content, in good hands.',
+        image: null,
+        title: 'Log in to Sunrice',
+        intro: 'Enter your email and password below to log in.',
+    },
+};
 
 /** The panel's branding (Settings → Branding), with Sunrice's as the default. */
 export function useBranding(): Branding {

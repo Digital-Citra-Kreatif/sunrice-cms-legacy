@@ -174,6 +174,20 @@ return [
         'logo' => null,
         'font' => 'instrument-sans',
         'color' => env('SUNRICE_BRAND_COLOR'),
+        // The login screen (Settings → Branding → Login page). Empty texts
+        // show the built-in wording; image is an asset id shown on the side
+        // panel. `php artisan vendor:publish --tag=sunrice-login` copies a
+        // Blade template that replaces the whole login screen.
+        'login' => [
+            'layout' => 'split', // split (side panel) or centered
+            'eyebrow' => null,
+            'headline' => null,
+            'text' => null,
+            'footer' => null,
+            'image' => null,
+            'title' => null,
+            'intro' => null,
+        ],
     ],
 
     /*

@@ -42,7 +42,7 @@ Forms live in the sidebar under **Structure → Forms**. The list shows each for
 3. Drag a field by its handle (the dotted grip) to change the order.
 4. Click the bin icon to remove a field.
 
-![The Fields card with the Add field types open, an opened field, a drag grip and a bin icon marked](images/forms-fields.webp)
+![The Fields card with the Add field types open, the Subject select field opened with its options, a drag grip and a bin icon marked](images/forms-fields.webp)
 
 > [!TIP]
 > Removing a field doesn't delete what visitors already sent in it: old submissions still show the value, marked "(removed field)".
@@ -66,6 +66,8 @@ Forms live in the sidebar under **Structure → Forms**. The list shows each for
    ![The window of one submission, with its values, language, IP address, browser and the Delete submission button](images/forms-submission.webp)
 
 4. For a file field, click **Download** to get the uploaded file. Uploaded files are private: they can only be downloaded from the admin.
+
+   ![A job application's window with the Download link of the uploaded CV marked](images/forms-submission-download.webp)
 
 ### Search submissions
 

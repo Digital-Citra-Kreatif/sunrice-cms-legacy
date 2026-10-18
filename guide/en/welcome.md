@@ -24,6 +24,8 @@ Your site may ask for a second step after your password. If so, a **Check your e
 2. Type it into **Login code**.
 3. Click **Verify and log in**.
 
+![The Check your email screen with the code message, the Login code box and the Verify and log in button numbered](images/welcome-two-factor.webp)
+
 If the email doesn't arrive, check your spam folder, then click **send a new code** (it becomes available after a short wait). Only the newest code works. **Back to log in** returns to the first screen.
 
 > [!TECHNICAL]

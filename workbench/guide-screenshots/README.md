@@ -18,6 +18,28 @@ The seeder runs once on a fresh build (rebuild to start over). Log in at
 (`sari@`, `budi@`, `maya@kopikita.studio`, same password) are an Editor,
 an Author and a Translator.
 
+Besides the content, the demo has what some screens need:
+
+- **AI access**: two tokens of the admin, *Claude Desktop* (in use) and
+  *Cursor on office PC* (unused for weeks). An AI agent with the Claude
+  Desktop token made changes through the MCP server's own tools, so the
+  activity log has *AI agent · Claude Desktop* lines.
+- **Categories** are hierarchical: *Design guides* and *Business guides*
+  sit under *Guides*.
+- **An outdated translation**: the English *Join us at Jakarta Design
+  Week* (entry 13) was published again after its Indonesian version.
+- **The trash**: two trashed articles.
+- **A form with an upload**: *Job application* (form 3), whose CV field
+  holds a small PDF in its two submissions.
+
+Two-factor login is a site-wide setting (Settings → Security), not a
+per-person one, so no seeded user has it. To see the *Check your email*
+step, turn it on (`php vendor/bin/testbench sunrice:two-factor on`) and
+log in as anyone; the code is written to the mail log
+(`vendor/orchestra/testbench-core/laravel/storage/logs/laravel.log`).
+Turn it off again before taking shots: the shooter logs in with a
+password only.
+
 ## 2. Take the shots
 
 Needs Node 18+ and `playwright-core` (or `playwright`) installed anywhere;
@@ -59,11 +81,33 @@ export default [{
 }];
 ```
 
+`after: async (page, h) => {}` runs once the shot is taken (also when it
+failed, as long as `before` started): use it to undo what `before`
+changed.
+
 Helpers `h`: `click`, `fill`, `hover`, `hide` (e.g. something
 time-sensitive), `waitIdle`, `mark(selector, label?)` (a rose outline,
 with an optional numbered badge) and `clearMarks()`. Clips stay inside
 the viewport when they fit; give a shot a taller `viewport` rather than
 shooting the full page (which resizes it and closes open menus).
+
+## Shots that change data
+
+Most shots only open menus and dialogs or type without saving. A few
+change the demo and undo it in `after`:
+
+- `ai-access-new-token` creates a token *Claude on my laptop* and
+  revokes it.
+- `welcome-two-factor` turns two-factor login on in Settings, as the
+  admin in a browser of its own that stays signed in, and off again. If
+  a run is interrupted in between, turn it off with
+  `php vendor/bin/testbench sunrice:two-factor off`.
+
+Both add lines to the activity log (a token created and deleted, site
+settings updated twice). A full run takes `activity-log` before
+`ai-access` and `welcome` (files run in alphabetical order), so the log's
+shots are right on a fresh seed; when shooting files one by one, take
+`activity-log` first or rebuild and seed again before it.
 
 ## Naming
 

@@ -53,6 +53,8 @@ Kolom **Source** memiliki tiga nilai:
 - **AI agent**: agen AI yang terhubung melalui [Akses AI](ai-access.md). Nama token aksesnya ditampilkan di belakang, misalnya `AI agent · Claude Desktop`. **User** adalah pemilik token tersebut.
 - **System**: tugas yang dijalankan di server, seperti impor atau terjemahan otomatis.
 
+![Log aktivitas dengan Source diatur ke AI agent: setiap baris bertuliskan AI agent · Claude Desktop, dengan pengguna pemilik token](images/activity-log-ai-agent.webp)
+
 ## Menyaring
 
 Di atas tabel terdapat kotak pencarian dan filter. Gabungkan keduanya untuk mempersempit daftar:

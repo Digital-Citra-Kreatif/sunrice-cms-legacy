@@ -17,6 +17,8 @@ Open a taxonomy from the sidebar under **Taxonomies**. The list shows each term'
 
 Use **Search terms…** to find a term by title or slug. On hierarchical taxonomies the **Parent** filter shows only the children of one term, or **Top level only**. On multilingual sites the **Missing language** filter lists terms without a version in a given language.
 
+![The Parent filter opened with All, Top level only and Guides, above the list with Guides and its two child terms](images/taxonomies-parent-filter.webp)
+
 ### Create a term
 
 1. In the sidebar, under **Taxonomies**, click the taxonomy.
@@ -29,7 +31,7 @@ Use **Search terms…** to find a term by title or slug. On hierarchical taxonom
 5. On a hierarchical taxonomy, choose a parent in the **Parent** card, or keep **None (top level)**.
 6. Click **Create term**.
 
-![The new term form with Title, Description and the Create term button marked](images/taxonomies-new-term.webp)
+![The new term form with Title, Description, the Parent card and the Create term button marked](images/taxonomies-new-term.webp)
 
 ### Edit a term
 
@@ -47,6 +49,8 @@ If the taxonomy has term pages, the editor also shows an **SEO** card (how the t
 ### Nest terms (parent and child)
 
 On a hierarchical taxonomy, open the child term, pick its parent in the **Parent** card, and click **Save**. A term can't be placed under itself or under one of its own children.
+
+![The Design guides term with Guides chosen in its Parent card, and the Save button marked](images/taxonomies-parent.webp)
 
 ### Reorder terms
 

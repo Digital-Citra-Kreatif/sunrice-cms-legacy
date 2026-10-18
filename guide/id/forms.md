@@ -42,7 +42,7 @@ Formulir ada di sidebar pada **Structure → Forms**. Daftarnya menampilkan **Ti
 3. Seret kolom melalui pegangannya (ikon titik-titik) untuk mengubah urutan.
 4. Klik ikon tempat sampah untuk menghapus kolom.
 
-![Kartu Fields dengan jenis Add field terbuka, kolom yang dibuka, pegangan seret, dan ikon tempat sampah ditandai](images/forms-fields.webp)
+![Kartu Fields dengan jenis Add field terbuka, kolom select Subject yang dibuka beserta opsinya, pegangan seret, dan ikon tempat sampah ditandai](images/forms-fields.webp)
 
 > [!TIP]
 > Menghapus kolom tidak menghapus isi yang sudah dikirim pengunjung: kiriman lama tetap menampilkan nilainya, dengan tanda "(removed field)".
@@ -66,6 +66,8 @@ Formulir ada di sidebar pada **Structure → Forms**. Daftarnya menampilkan **Ti
    ![Jendela satu kiriman, dengan isinya, bahasa, alamat IP, browser, dan tombol Delete submission](images/forms-submission.webp)
 
 4. Untuk kolom file, klik **Download** untuk mengunduh file yang diunggah. File unggahan bersifat privat: hanya dapat diunduh dari admin.
+
+   ![Jendela sebuah lamaran kerja dengan tautan Download untuk CV yang diunggah ditandai](images/forms-submission-download.webp)
 
 ### Mencari kiriman
 

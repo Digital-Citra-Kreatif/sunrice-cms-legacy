@@ -35,6 +35,7 @@ The main language can only be changed before any content exists.
 | `sunrice.assets.optimize.*` | see [assets](assets.md#optimizing-images) | Defaults for `sunrice:optimize-images`. |
 | `sunrice.translation.*` | see [translation](translation.md) | Driver, model and API keys for `sunrice:translate` (`SUNRICE_TRANSLATE_DRIVER`, `SUNRICE_TRANSLATE_MODEL`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`). |
 | `sunrice.branding.*` | name `Sunrice`, tagline, logo (asset id), font `instrument-sans`, color `null` | White-label the admin panel (Settings → Branding): its name, tagline, logo/favicon, font (a key of `Branding::FONTS`) and accent color (`#rrggbb`). `SUNRICE_BRAND_NAME`, `SUNRICE_BRAND_COLOR`. |
+| `sunrice.branding.login.*` | layout `split`, texts `null`, image `null` | The login screen (Settings → Branding → Login page): `layout` (`split` or `centered`), `eyebrow`, `headline` (new lines start lighter lines), `text`, `footer`, `title`, `intro`, and `image` (asset id) for the side panel. Empty texts show the built-in wording. See [Your own login screen](extending.md#your-own-login-screen). |
 | `sunrice.seo.noindex` | `env('SUNRICE_NOINDEX', false)` | Add `noindex, follow` to every page (e.g. staging). |
 | `sunrice.search.enabled` / `path` | `true` (`SUNRICE_SEARCH`) / `search` | The site search page at `/search` and `/{locale}/search`. It wins over a page with the same slug. |
 | `sunrice.search.collections` / `per_page` | `null` (all with entry pages) / `10` | What the search page covers, and results per page. |

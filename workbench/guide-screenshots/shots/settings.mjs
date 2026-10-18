@@ -36,6 +36,19 @@ export default [
         clip: card('Branding'),
     },
     {
+        // "Login page": layout, form title, side panel text and image, steps 1–4.
+        name: 'settings-login-page',
+        url: '/cms/settings',
+        viewport: { width: 1280, height: 2200 },
+        mark: [
+            { selector: '#login-layout', label: '1' },
+            { selector: '#login-title', label: '2' },
+            { selector: '#login-headline', label: '3' },
+            { selector: `${card('Login page')} button:has-text("Choose image")`, label: '4' },
+        ],
+        clip: card('Login page'),
+    },
+    {
         // "Email": sending a test email, steps 1 and 2 (not sent).
         name: 'settings-email',
         url: '/cms/settings',
