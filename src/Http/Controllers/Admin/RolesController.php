@@ -9,12 +9,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Sunrice\Activity\ActivityLogger;
+use Sunrice\Permissions\PermissionRank;
 use Sunrice\Permissions\PermissionRegistry;
+use Sunrice\Policies\UserPolicy;
 
 class RolesController extends Controller
 {
@@ -42,6 +45,7 @@ class RolesController extends Controller
         return Inertia::render('Roles/Edit', [
             'role' => null,
             'permissionGroups' => app(PermissionRegistry::class)->grouped(),
+            'grantable' => static::grantable(),
         ]);
     }
 
@@ -56,6 +60,8 @@ class RolesController extends Controller
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', Rule::in($known)],
         ], [], ['permissions.*' => 'permission']);
+
+        $this->guardRank($request, $validated['permissions'] ?? []);
 
         /** @var Role $role */
         $role = Role::create(['name' => $validated['name'], 'guard_name' => $guard]);
@@ -80,6 +86,7 @@ class RolesController extends Controller
                 'editable' => request()->user()->can('update', $role),
             ],
             'permissionGroups' => app(PermissionRegistry::class)->grouped(),
+            'grantable' => static::grantable(),
         ]);
     }
 
@@ -99,6 +106,16 @@ class RolesController extends Controller
             }],
         ], [], ['permissions.*' => 'permission']);
 
+        // Hidden permissions (deleted collections and taxonomies) are kept
+        // as they are; the role must stay strictly below its editor.
+        $hidden = array_values(array_diff(
+            array_intersect($role->permissions->pluck('name')->all(), $known),
+            app(PermissionRegistry::class)->visibleNames(),
+        ));
+        if (isset($validated['permissions'])) {
+            $this->guardRank($request, array_values(array_unique([...$validated['permissions'], ...$hidden])));
+        }
+
         if (isset($validated['name'])) {
             $role->update(['name' => $validated['name']]);
         }
@@ -110,10 +127,6 @@ class RolesController extends Controller
             }
             // Keep what the editor doesn't show (deleted collections and
             // taxonomies), so restoring one keeps this role's access.
-            $hidden = array_values(array_diff(
-                array_intersect($role->permissions->pluck('name')->all(), $known),
-                app(PermissionRegistry::class)->visibleNames(),
-            ));
             $before = $role->permissions->pluck('name')->sort()->values()->all();
             $role->syncPermissions(array_values(array_unique([...$validated['permissions'], ...$hidden])));
             if ($role->refresh()->permissions->pluck('name')->sort()->values()->all() !== $before) {
@@ -122,6 +135,35 @@ class RolesController extends Controller
         }
 
         return back()->with('success', 'Role saved.');
+    }
+
+    /**
+     * The permissions the current user may put in a role (null: any, for
+     * super admins).
+     *
+     * @return array<int, string>|null
+     */
+    protected static function grantable(): ?array
+    {
+        return UserPolicy::isSuperAdmin(request()->user()) ? null : PermissionRank::of(request()->user());
+    }
+
+    /**
+     * A role may only hold permissions its author has, and fewer than
+     * all of them (PermissionRank): nobody makes a role equal to or above
+     * their own access. Super admins may make any role.
+     *
+     * @param  array<int, string>  $permissions
+     */
+    protected function guardRank(Request $request, array $permissions): void
+    {
+        $missing = PermissionRank::missing($permissions, $request->user());
+        if ($missing !== []) {
+            throw ValidationException::withMessages(['permissions' => 'You can only give permissions you have yourself: not '.implode(', ', array_slice($missing, 0, 5)).(count($missing) > 5 ? ' and '.(count($missing) - 5).' more' : '').'.']);
+        }
+        if (! PermissionRank::strictlyBelow($permissions, $request->user())) {
+            throw ValidationException::withMessages(['permissions' => 'A role must have less access than yours: leave out at least one of your permissions.']);
+        }
     }
 
     public function destroy(Role $role): RedirectResponse

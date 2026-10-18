@@ -14,7 +14,12 @@ import type { SharedProps } from '@/types';
 
 interface Group { group: string; permissions: { name: string; label: string }[] }
 
-export default function RoleEdit({ role, permissionGroups }: { role: { id: number; name: string; permissions: string[]; editable?: boolean } | null; permissionGroups: Group[] }) {
+export default function RoleEdit({ role, permissionGroups, grantable = null }: {
+    role: { id: number; name: string; permissions: string[]; editable?: boolean } | null;
+    permissionGroups: Group[];
+    /** Permissions the current user may put in a role (null: any, for super admins). */
+    grantable?: string[] | null;
+}) {
     const { adminPath } = usePage<SharedProps>().props;
     const isNew = role === null;
     const form = useForm({ name: role?.name ?? '', permissions: role?.permissions ?? ([] as string[]) });
@@ -29,8 +34,10 @@ export default function RoleEdit({ role, permissionGroups }: { role: { id: numbe
             ? form.data.permissions.filter((p) => p !== name)
             : [...form.data.permissions, name]);
 
+    const canGrant = (name: string) => grantable === null || grantable.includes(name);
+
     const toggleGroup = (g: Group) => {
-        const all = g.permissions.map((p) => p.name);
+        const all = g.permissions.map((p) => p.name).filter(canGrant);
         const checked = all.every((n) => form.data.permissions.includes(n));
         form.setData('permissions', checked
             ? form.data.permissions.filter((p) => !all.includes(p))
@@ -61,7 +68,10 @@ export default function RoleEdit({ role, permissionGroups }: { role: { id: numbe
                 </div>
                 {editable && <Button type="submit" disabled={form.processing}>{form.processing ? 'Saving…' : isNew ? 'Create role' : 'Save role'}</Button>}
             </div>
-            {!editable && <p className="text-sm text-muted-foreground">This role can't be edited. Super admins always have every permission.</p>}
+            {!editable && <p className="text-sm text-muted-foreground">This role can't be edited: it's the super-admin role, or it has as much access as yours or more.</p>}
+            {editable && grantable !== null && (
+                <p className="text-sm text-muted-foreground">You can only give permissions you have yourself, and a role must have less access than yours.</p>
+            )}
             <div className="grid max-w-sm gap-2">
                 <Label htmlFor="role-name">Name</Label>
                 <Input id="role-name" autoFocus={isNew} placeholder="e.g. editor" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} required disabled={!editable} />
@@ -82,8 +92,8 @@ export default function RoleEdit({ role, permissionGroups }: { role: { id: numbe
                         )}>
                         {g.permissions.map((p) => (
                             <label key={p.name} className="flex items-center gap-2 text-sm">
-                                <Checkbox checked={form.data.permissions.includes(p.name)} onCheckedChange={() => toggle(p.name)} disabled={!editable} />
-                                <span>{p.label}</span>
+                                <Checkbox checked={form.data.permissions.includes(p.name)} onCheckedChange={() => toggle(p.name)} disabled={!editable || !canGrant(p.name)} />
+                                <span className={canGrant(p.name) ? undefined : 'text-muted-foreground'}>{p.label}</span>
                                 <code className="ml-auto text-[10px] text-muted-foreground">{p.name}</code>
                             </label>
                         ))}

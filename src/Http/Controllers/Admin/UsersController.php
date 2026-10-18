@@ -25,6 +25,8 @@ use Sunrice\Admin\Table\Column;
 use Sunrice\Admin\Table\TableQuery;
 use Sunrice\Models\Asset;
 use Sunrice\Models\Entry;
+use Sunrice\Permissions\PermissionRank;
+use Sunrice\Policies\UserPolicy;
 use Sunrice\Sunrice;
 
 class UsersController extends Controller
@@ -36,7 +38,7 @@ class UsersController extends Controller
         $model = config('sunrice.auth.user_model');
         $this->authorize('viewAny', $model);
 
-        $table = TableQuery::for(app(Sunrice::class)->usersQuery()->with('roles:id,name'))
+        $table = TableQuery::for(app(Sunrice::class)->usersQuery()->with(['roles.permissions', 'permissions']))
             ->searchable(['name', 'email'])
             ->filter('role', fn (Builder $q, mixed $value) => $value === 'none'
                 ? $q->whereDoesntHave('roles')
@@ -66,7 +68,8 @@ class UsersController extends Controller
                 'email' => $u->getAttribute('email'),
                 'roles' => $u->getAttribute('roles')->pluck('name'),
                 'content' => ['entries' => (int) ($entries[$u->getKey()] ?? 0), 'assets' => (int) ($assets[$u->getKey()] ?? 0)],
-                // What the current user may do to that account (super admins are protected).
+                // What the current user may do to that account (super admins are protected;
+                // roles and permissions are loaded with the page for PermissionRank).
                 'can' => [
                     'update' => $request->user()->can('update', $u),
                     'delete' => $request->user()->can('delete', $u),
@@ -131,7 +134,10 @@ class UsersController extends Controller
                 'content' => DeleteUser::counts($user),
                 'is_self' => (string) $user->getKey() === (string) request()->user()->getAuthIdentifier(),
             ],
-            'roles' => Role::query()->orderBy('name')->get(['id', 'name']),
+            // Roles this user may give or take away (strictly below them).
+            'roles' => Role::query()->with('permissions')->orderBy('name')->get()->map(fn (Role $r) => [
+                'id' => $r->id, 'name' => $r->name, 'assignable' => PermissionRank::roleBelow($r, request()->user()),
+            ])->values(),
             // Who could receive this user's content when deleting them.
             'others' => $user === null ? [] : static::others($user->getKey()),
         ]);
@@ -150,7 +156,7 @@ class UsersController extends Controller
             'roles.*' => ['string', Rule::exists('roles', 'name')],
         ]);
 
-        $this->guardSuperAdminRole($request, [], $validated['roles'] ?? []);
+        $this->guardRoles($request, null, [], $validated['roles'] ?? []);
 
         // Hashed here: the host's User model may not have the "hashed"
         // cast (which skips values that are already hashed anyway).
@@ -185,7 +191,7 @@ class UsersController extends Controller
         // Check the role change before saving anything, so a refused
         // change doesn't leave the other fields half-saved.
         if (isset($validated['roles'])) {
-            $this->guardSuperAdminRole($request, $user->roles->pluck('name')->all(), $validated['roles']);
+            $this->guardRoles($request, $user, $user->roles->pluck('name')->all(), $validated['roles']);
         }
 
         $user->update(Arr::except($validated, 'roles'));
@@ -228,6 +234,41 @@ class UsersController extends Controller
             'delete' => 'User deleted and their entries moved to the trash.',
             default => 'User deleted. Their content was kept without an author.',
         });
+    }
+
+    /**
+     * Role changes: never your own, only roles strictly below you, and the
+     * user must end up strictly below you (PermissionRank). Super admins
+     * may change anything.
+     *
+     * @param  array<int, string>  $before
+     * @param  array<int, string>  $after
+     */
+    protected function guardRoles(Request $request, ?Model $user, array $before, array $after): void
+    {
+        $this->guardSuperAdminRole($request, $before, $after);
+        $actor = $request->user();
+        $changed = array_values(array_unique([...array_diff($after, $before), ...array_diff($before, $after)]));
+        if ($changed === [] || UserPolicy::isSuperAdmin($actor)) {
+            return;
+        }
+        if ($user !== null && UserPolicy::isSelf($actor, $user)) {
+            throw ValidationException::withMessages(['roles' => 'You can\'t change your own roles. Ask someone with more access.']);
+        }
+
+        $roles = Role::query()->with('permissions')->whereIn('name', [...$after, ...$changed])->get()->keyBy('name');
+        $above = array_values(array_filter($changed, fn (string $name) => ($role = $roles->get($name)) === null || ! PermissionRank::roleBelow($role, $actor)));
+        if ($above !== []) {
+            throw ValidationException::withMessages(['roles' => 'You can only give or remove roles with less access than yours: not '.implode(', ', $above).'.']);
+        }
+
+        $permissions = [
+            ...($user !== null && method_exists($user, 'getDirectPermissions') ? $user->getDirectPermissions()->pluck('name')->all() : []),
+            ...$roles->only($after)->flatMap(fn (Role $role) => PermissionRank::ofRole($role))->all(),
+        ];
+        if (! PermissionRank::strictlyBelow(array_values(array_unique($permissions)), $actor)) {
+            throw ValidationException::withMessages(['roles' => 'Together these roles would give as much access as yours or more. Ask someone with more access.']);
+        }
     }
 
     /**

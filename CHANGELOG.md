@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Who can manage whom** (breaking): people with the users or roles
+  permissions can only manage users and roles with strictly fewer
+  permissions than their own, can't change their own roles, and can only
+  put permissions they have into a role (`Sunrice\Permissions\PermissionRank`).
+  Side-by-side roles can't manage each other; super admins manage everyone.
+  Roles and permissions you can't give are greyed out in the admin. See
+  [Permissions](docs/permissions.md#who-can-manage-whom) and
+  [Upgrading](docs/upgrading.md).
+- **SVG uploads**: links to `javascript:` written with any prefix for the
+  XLink namespace (not only `xlink:href`) are refused.
+- **Full-page cache**: signed previews and drafts shown to editors are
+  never cached, so an expired preview link stops working.
+- **AI agents**: `get_form` needs permission to see the form, like the
+  admin's forms list.
 - **Site search** matches field values only: field handles and HTML tags no
   longer match every entry, typed `%` and `_` are literal, and non-Latin
   text is found. A new `search_text` column on entry translations holds the

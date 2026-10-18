@@ -105,6 +105,16 @@ Taksonomi (**Terms — …**), formulir (**Forms — …**), dan beberapa bagian
 > [!TECHNICAL]
 > Izin untuk koleksi, taksonomi, formulir, dan resource baru dibuat dengan `php artisan sunrice:sync-permissions`. Lihat [Entity-scoped permissions](docs:permissions.md#entity-scoped-permissions).
 
+### Siapa yang dapat mengelola siapa
+
+Peran tidak memiliki tingkatan. Anda hanya dapat mengelola pengguna atau peran yang **aksesnya lebih sedikit dari Anda**: setiap izin yang dimilikinya juga Anda miliki, dan Anda memiliki setidaknya satu izin lagi.
+
+- Anda hanya dapat mengubah dan menghapus pengguna yang aksesnya lebih sedikit dari Anda. Nama, email, dan kata sandi Anda sendiri selalu dapat diubah, tetapi peran Anda sendiri tidak.
+- Anda hanya dapat memberikan atau mencabut peran yang aksesnya lebih sedikit dari Anda, dan pengguna tersebut tetap harus memiliki akses lebih sedikit dari Anda. Tidak ada yang dapat menaikkan siapa pun ke tingkat yang sama dengan dirinya.
+- Anda hanya dapat membuat dan mengubah peran yang aksesnya lebih sedikit dari Anda, dengan izin yang Anda miliki saja.
+
+Dua peran yang setara, seperti **Editor** dan **Shop Manager** (masing-masing dapat melakukan hal yang tidak dapat dilakukan yang lain), tidak dapat saling mengelola. Administrator, yang dapat melakukan keduanya, mengelola keduanya. Peran dan izin yang tidak dapat Anda berikan ditampilkan abu-abu.
+
 ### Super admin
 
 **Super admin** selalu memiliki semua izin, apa pun yang dicentang, dan perannya tidak dapat diubah. Super admin terlindungi: hanya super admin lain yang dapat mengubah atau menghapus pengguna super admin, atau memberikan peran super admin kepada seseorang. Akun pertama yang dibuat saat instalasi biasanya adalah super admin.

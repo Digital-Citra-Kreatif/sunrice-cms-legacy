@@ -41,6 +41,27 @@ so nobody loses access.
 Super admins are protected: only another super admin can edit or delete a
 super-admin user, give or remove the super-admin role, or change that role.
 
+### Who can manage whom
+
+Roles have no levels. Someone manages a user or a role only when its
+permissions are **strictly fewer** than theirs: every permission it has,
+they have too, and they have at least one more (`Sunrice\Permissions\PermissionRank`).
+A user's permissions are all their roles' together, plus any given directly.
+
+- **Users** (`sunrice.users.edit` / `delete`): only users strictly below
+  you. Your own account: name, email and password, never your roles.
+- **Giving or removing a role**: only roles strictly below you, and the user
+  must still end up strictly below you. So nobody can promote anyone,
+  themselves included, to their own level or above.
+- **Roles** (`sunrice.roles.create` / `edit` / `delete`): only roles strictly
+  below you, and only with permissions you have; a role you save must stay
+  strictly below you.
+
+Roles side by side (an Editor and a Shop Manager, each with permissions
+the other lacks) are below neither: neither can manage the other. Someone
+holding both (an Administrator) manages both. Super admins manage everyone.
+In the admin, roles and permissions you can't give are greyed out.
+
 ## Entity-scoped permissions
 
 | Pattern | Actions |

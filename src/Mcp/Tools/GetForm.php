@@ -27,6 +27,8 @@ class GetForm extends SunriceTool
         if ($form === null) {
             return $this->notFound('Form');
         }
+        // Like the admin's forms list: those you may edit or whose submissions you may see.
+        $this->authorize('view', $form);
 
         $out = [
             'handle' => $form->handle,

@@ -105,6 +105,16 @@ Taxonomies (**Terms — …**), forms (**Forms — …**) and some extra section
 > [!TECHNICAL]
 > Permissions for new collections, taxonomies, forms and resources are created with `php artisan sunrice:sync-permissions`. See [Entity-scoped permissions](docs:permissions.md#entity-scoped-permissions).
 
+### Who can manage whom
+
+Roles don't have levels. You can only manage a user or a role that has **less access than you**: every permission it has, you have too, and you have at least one more.
+
+- You can edit and delete only users with less access than you. Your own name, email and password you can always change, but not your own roles.
+- You can give or remove only roles with less access than yours, and the user must still end up with less access than you. Nobody can promote anyone to their own level.
+- You can create and change only roles with less access than yours, using only permissions you have.
+
+Two roles side by side, like **Editor** and **Shop Manager** (each can do things the other can't), can't manage each other. An Administrator, who can do both, manages both. Roles and permissions you can't give are greyed out.
+
 ### Super admins
 
 A **super admin** always has every permission, whatever is ticked, and their role can't be edited. Super admins are protected: only another super admin can edit or delete a super-admin user or give someone the super-admin role. The first account created during installation is usually a super admin.
