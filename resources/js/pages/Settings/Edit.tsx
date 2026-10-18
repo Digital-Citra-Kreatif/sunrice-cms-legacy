@@ -573,32 +573,32 @@ function LoginPageCard({ value, onChange, image: initialImage, panelName, errors
             hasErrors={hasErrors}
             contentClassName="flex flex-col gap-4"
         >
-            <div className="grid gap-2">
-                <Label htmlFor="login-layout">Layout</Label>
-                <Select value={value.layout} onValueChange={(v) => onChange({ layout: v as LoginSettings['layout'] })}>
-                    <SelectTrigger id="login-layout" className="w-full sm:w-96"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="split">Side panel next to the form</SelectItem>
-                        <SelectItem value="centered">Form only, centered</SelectItem>
-                    </SelectContent>
-                </Select>
-                <InputError message={errors['branding.login.layout']} />
-            </div>
-
+            {/* Single-line boxes share a row; multi-line ones get a row of their own, so the rows line up. */}
             <div className="grid gap-4 sm:grid-cols-2 items-start">
+                <div className="grid gap-2">
+                    <Label htmlFor="login-layout">Layout</Label>
+                    <Select value={value.layout} onValueChange={(v) => onChange({ layout: v as LoginSettings['layout'] })}>
+                        <SelectTrigger id="login-layout" className="w-full"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="split">Side panel next to the form</SelectItem>
+                            <SelectItem value="centered">Form only, centered</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <InputError message={errors['branding.login.layout']} />
+                </div>
                 {text('title', 'Form title', `Log in to ${panelName}`, 80)}
-                {area('intro', 'Form text', 'Enter your email and password below to log in.', 200)}
             </div>
+            {area('intro', 'Form text', 'Enter your email and password below to log in.', 200)}
 
             {value.layout === 'split' && (
                 <>
-                    <p className="text-sm font-medium">Side panel</p>
+                    <p className="pt-2 text-sm font-medium">Side panel</p>
                     <div className="grid gap-4 sm:grid-cols-2 items-start">
                         {text('eyebrow', 'Small heading', 'A little space to create', 60)}
-                        {area('headline', 'Headline', 'Good content.\nBeautifully managed.', 120, 'Each new line starts a lighter line.')}
-                        {area('text', 'Text', 'One calm workspace for your content, your team, and everything you’re ready to share.', 300)}
                         {text('footer', 'Note at the bottom', 'Your content, in good hands.', 120)}
                     </div>
+                    {area('headline', 'Headline', 'Good content.\nBeautifully managed.', 120, 'Each new line starts a lighter line.')}
+                    {area('text', 'Text', 'One calm workspace for your content, your team, and everything you’re ready to share.', 300)}
                     <div className="grid gap-2">
                         <Label>Image</Label>
                         <div className="flex flex-wrap items-center gap-3">
