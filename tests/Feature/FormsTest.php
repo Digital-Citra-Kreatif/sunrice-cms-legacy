@@ -53,8 +53,9 @@ it('keeps the fields\' settings, such as a select\'s options', function () {
         ['handle' => 'cv', 'type' => 'file', 'config' => ['mimes' => 'pdf, docx', 'max_kb' => 2048]],
     ]);
 
-    expect($form->fields[0]['config'])->toBe(['options' => $options, 'multiple' => false])
-        ->and($form->fields[1]['config'])->toBe(['mimes' => ['pdf', 'docx'], 'max_kb' => 2048]);
+    // toEqual: MySQL stores JSON object keys in its own order.
+    expect($form->fields[0]['config'])->toEqual(['options' => $options, 'multiple' => false])
+        ->and($form->fields[1]['config'])->toEqual(['mimes' => ['pdf', 'docx'], 'max_kb' => 2048]);
 });
 
 it('validates submissions against the field schema and stores them', function () {
