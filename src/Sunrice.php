@@ -44,7 +44,7 @@ class Sunrice
     /** @var array<int, string> */
     protected array $adminStyles = [];
 
-    /** @var array<int, array{label: string, href: string, icon: string, group: string, can: string|callable|null}> */
+    /** @var array<int, array{label: string, href: string, icon: string, group: string, can: string|callable|null, parent: string|null}> */
     protected array $navigationItems = [];
 
     /** @var array<int, callable> */
@@ -460,14 +460,18 @@ class Sunrice
      * - $can: who sees it: an ability/permission name, or a callable
      *   receiving the user and returning a bool. Null shows it to everyone
      *   who can open the admin.
+     * - $parent: the label of an item in the same group to nest it under,
+     *   as a submenu. Without such an item, one is made (with this link's
+     *   address and icon); a parent left with one visible link shows just
+     *   that link.
      */
-    public function addNavigationItem(string $label, string $href, string $icon = 'circle', string $group = 'Tools', string|callable|null $can = null): void
+    public function addNavigationItem(string $label, string $href, string $icon = 'circle', string $group = 'Tools', string|callable|null $can = null, ?string $parent = null): void
     {
-        $this->navigationItems[] = ['label' => $label, 'href' => $href, 'icon' => $icon, 'group' => $group, 'can' => $can];
+        $this->navigationItems[] = ['label' => $label, 'href' => $href, 'icon' => $icon, 'group' => $group, 'can' => $can, 'parent' => $parent];
     }
 
     /**
-     * @return array<int, array{label: string, href: string, icon: string, group: string, can: string|callable|null}>
+     * @return array<int, array{label: string, href: string, icon: string, group: string, can: string|callable|null, parent: string|null}>
      */
     public function navigationItems(): array
     {

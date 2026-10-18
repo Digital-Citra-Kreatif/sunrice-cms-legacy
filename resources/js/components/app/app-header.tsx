@@ -15,7 +15,7 @@ export function AppHeader() {
     const match = useNavMatch();
     const override = useBreadcrumbOverride();
     const path = usePage().url.split('?')[0];
-    const itemUrl = match ? adminUrl(match.item.href, adminPath) : null;
+    const itemUrl = match ? adminUrl(match.link.href, adminPath) : null;
     const isDeeper = itemUrl !== null && path !== itemUrl;
 
     return (
@@ -53,10 +53,10 @@ export function AppHeader() {
                             <BreadcrumbItem>
                                 {isDeeper ? (
                                     <BreadcrumbLink asChild>
-                                        <Link href={itemUrl!}>{match.item.label}</Link>
+                                        <Link href={itemUrl!}>{match.link.label}</Link>
                                     </BreadcrumbLink>
                                 ) : (
-                                    <BreadcrumbPage>{match.item.label}</BreadcrumbPage>
+                                    <BreadcrumbPage>{match.link.label}</BreadcrumbPage>
                                 )}
                             </BreadcrumbItem>
                             {isDeeper && (

@@ -77,6 +77,27 @@ A group is `['label' => …, 'items' => [...]]`, and an item is
 not shown. Hooks run in the order they are registered, after the links
 added with `addNavigationItem()`.
 
+### Submenus
+
+Nest links under another item with `parent`, the label of an item in the
+same group:
+
+```php
+Sunrice::addNavigationItem('Vouchers', 'shop/vouchers', 'credit-card', 'Shop', parent: 'Promotions');
+Sunrice::addNavigationItem('Flash sales', 'shop/flash-sales', 'megaphone', 'Shop', parent: 'Promotions');
+```
+
+- The parent opens and closes the submenu; the submenu of the page you're
+  on opens by itself, and the ones you open are remembered in the browser.
+- Without an item labelled `parent`, one is made with the first link's
+  address and icon. A link that gets children keeps itself as the
+  submenu's first link.
+- A submenu with one link the user may see shows as that link alone.
+- In the icon-only sidebar, the parent links to its own address.
+
+A `navigationUsing()` hook can give any item an `items` list of links
+(`label`, `href`, optional `icon`) the same way.
+
 ### Icons
 
 `blocks`, `book-open`, `bot`, `briefcase`, `calendar`, `chart-column`,

@@ -3,7 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { ChevronRight, LayoutGrid } from 'lucide-react';
 import {
     Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu,
-    SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar,
+    SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarRail, useSidebar,
 } from '@/components/ui/sidebar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import AppLogo from '@/components/app/app-logo';
@@ -11,16 +11,26 @@ import { NavUser } from '@/components/app/nav-user';
 import { navIcon } from '@/components/app/nav-icon';
 import { useNavMatch } from '@/components/app/use-nav-match';
 import { adminUrl } from '@/lib/route';
-import type { NavGroup, SharedProps } from '@/types';
+import type { NavGroup, NavItem, SharedProps } from '@/types';
 
 const GROUPS_KEY = 'sunrice:nav:collapsed';
+const SUBMENUS_KEY = 'sunrice:nav:open';
 
-const readCollapsed = (): string[] => {
+const readList = (key: string): string[] => {
     try {
-        const value = JSON.parse(window.localStorage.getItem(GROUPS_KEY) ?? '[]');
+        const value = JSON.parse(window.localStorage.getItem(key) ?? '[]');
         return Array.isArray(value) ? value.filter((label): label is string => typeof label === 'string') : [];
     } catch {
         return [];
+    }
+};
+const readCollapsed = (): string[] => readList(GROUPS_KEY);
+
+const writeList = (key: string, list: string[]) => {
+    try {
+        window.localStorage.setItem(key, JSON.stringify(list));
+    } catch {
+        // Storage blocked: menus still open and close, they just won't be remembered.
     }
 };
 
@@ -38,13 +48,35 @@ export function AppSidebar() {
     const toggleGroup = (label: string, open: boolean) => {
         setCollapsed((current) => {
             const next = open ? current.filter((l) => l !== label) : [...current.filter((l) => l !== label), label];
-            try {
-                window.localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
-            } catch {
-                // Storage blocked: groups still fold, they just won't be remembered.
-            }
+            writeList(GROUPS_KEY, next);
             return next;
         });
+    };
+
+    // Submenus the user opened, remembered per browser ("group:item"); the current page's is always open.
+    const activeSubmenu = match?.item.items?.length ? `${match.group.label}:${match.item.label}` : null;
+    const [openSubmenus, setOpenSubmenus] = React.useState<string[]>(() => {
+        const open = readList(SUBMENUS_KEY);
+        return activeSubmenu && !open.includes(activeSubmenu) ? [...open, activeSubmenu] : open;
+    });
+    const toggleSubmenu = (key: string, open: boolean) => {
+        setOpenSubmenus((current) => {
+            const next = open ? [...current.filter((k) => k !== key), key] : current.filter((k) => k !== key);
+            writeList(SUBMENUS_KEY, next);
+            return next;
+        });
+    };
+
+    // Navigating to a submenu's page opens that submenu.
+    React.useEffect(() => {
+        if (activeSubmenu && !readList(SUBMENUS_KEY).includes(activeSubmenu)) toggleSubmenu(activeSubmenu, true);
+    }, [activeSubmenu]);
+
+    const link = (item: NavItem) => {
+        const Icon = navIcon(item.icon);
+        const content = <><Icon /><span>{item.label}</span></>;
+
+        return item.external ? <a href={item.href}>{content}</a> : <Link href={adminUrl(item.href, adminPath)} prefetch>{content}</Link>;
     };
 
     // Navigating into a folded group unfolds it, so the current page is visible.
@@ -105,27 +137,50 @@ export function AppSidebar() {
                             <CollapsibleContent>
                                 <SidebarMenu>
                                     {group.items.map((item) => {
+                                        const key = `${group.label}:${item.label}`;
+                                        const current = match?.item === item;
+                                        // In the icon-only sidebar a submenu's item links to its first page.
+                                        if (!item.items?.length || iconOnly) {
+                                            return (
+                                                <SidebarMenuItem key={`${group.label}:${item.href}`}>
+                                                    <SidebarMenuButton asChild isActive={current} tooltip={item.label}>
+                                                        {link(item)}
+                                                    </SidebarMenuButton>
+                                                </SidebarMenuItem>
+                                            );
+                                        }
                                         const Icon = navIcon(item.icon);
                                         return (
-                                            <SidebarMenuItem key={`${group.label}:${item.href}`}>
-                                                <SidebarMenuButton
-                                                    asChild
-                                                    isActive={match?.item === item}
-                                                    tooltip={item.label}
-                                                >
-                                                    {item.external ? (
-                                                        <a href={item.href}>
+                                            <Collapsible
+                                                key={key}
+                                                asChild
+                                                open={openSubmenus.includes(key)}
+                                                onOpenChange={(open) => toggleSubmenu(key, open)}
+                                                className="group/submenu"
+                                            >
+                                                <SidebarMenuItem>
+                                                    <CollapsibleTrigger asChild>
+                                                        <SidebarMenuButton tooltip={item.label} isActive={current && !openSubmenus.includes(key)}>
                                                             <Icon />
                                                             <span>{item.label}</span>
-                                                        </a>
-                                                    ) : (
-                                                        <Link href={adminUrl(item.href, adminPath)} prefetch>
-                                                            <Icon />
-                                                            <span>{item.label}</span>
-                                                        </Link>
-                                                    )}
-                                                </SidebarMenuButton>
-                                            </SidebarMenuItem>
+                                                            <ChevronRight className="ml-auto transition-transform group-data-[state=open]/submenu:rotate-90" />
+                                                        </SidebarMenuButton>
+                                                    </CollapsibleTrigger>
+                                                    <CollapsibleContent>
+                                                        <SidebarMenuSub>
+                                                            {item.items.map((child) => (
+                                                                <SidebarMenuSubItem key={`${key}:${child.href}`}>
+                                                                    <SidebarMenuSubButton asChild isActive={match?.link === child}>
+                                                                        {child.external
+                                                                            ? <a href={child.href}><span>{child.label}</span></a>
+                                                                            : <Link href={adminUrl(child.href, adminPath)} prefetch><span>{child.label}</span></Link>}
+                                                                    </SidebarMenuSubButton>
+                                                                </SidebarMenuSubItem>
+                                                            ))}
+                                                        </SidebarMenuSub>
+                                                    </CollapsibleContent>
+                                                </SidebarMenuItem>
+                                            </Collapsible>
                                         );
                                     })}
                                 </SidebarMenu>

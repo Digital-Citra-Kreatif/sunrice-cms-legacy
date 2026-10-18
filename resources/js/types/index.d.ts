@@ -11,6 +11,8 @@ export interface NavItem {
     icon?: string;
     /** A link outside the admin (an app route or another site): a plain link. */
     external?: boolean;
+    /** A submenu: the item opens and closes it (in the icon-only sidebar it links to `href`). */
+    items?: NavItem[];
 }
 
 export interface NavGroup {
